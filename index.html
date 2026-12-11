@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCG 2005 Madagascar — Plan Comptable, Assistant & États Financiers</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#102138',
+              900: '#0B1728',
+              950: '#070F1B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Toast de notification (remplace alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-slate-700">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toast-message" class="text-sm font-medium">Numéro copié</span>
+    </div>
+  </div>
+
+  <!-- En-tête principal -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg font-mono font-bold text-lg text-white shrink-0">
+            PCG
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Plan Comptable Général 2005</h1>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Madagascar • Décret n° 2004-272
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Nomenclature officielle, assistant d'imputation comptable & états financiers
+            </p>
+          </div>
+        </div>
+
+        <!-- Raccourcis rapides -->
+        <div class="flex items-center gap-2 flex-wrap text-xs">
+          <button onclick="quickSearch('46')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            Compte <span class="font-mono font-bold text-amber-300">46</span> (Déb./Créd. divers)
+          </button>
+          <button onclick="quickSearch('47')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            Compte <span class="font-mono font-bold text-indigo-300">47</span> (Attente)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation par onglets -->
+      <nav class="mt-4 pt-3 border-t border-slate-800/80 flex gap-2 overflow-x-auto custom-scrollbar pb-1" aria-label="Onglets principaux">
+        <button id="nav-search" onclick="switchTab('search')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-white text-slate-900 shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          1. Recherche & Détails
+        </button>
+        <button id="nav-assistant" onclick="switchTab('assistant')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          2. Assistant "Quel compte utiliser ?"
+        </button>
+        <button id="nav-tree" onclick="switchTab('tree')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          3. Liste Complète (Classes 1 à 7)
+        </button>
+        <button id="nav-statements" onclick="switchTab('statements')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          4. États Financiers PCG 2005
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 1 : RECHERCHE & NOMENCLATURE                       -->
+    <!-- ========================================================= -->
+    <section id="tab-search" class="space-y-6">
+      <!-- Barre de recherche & filtres -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row gap-4">
+          <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+            <input
+              type="text"
+              id="search-input"
+              oninput="handleSearch()"
+              placeholder="Rechercher un numéro (ex: 46, 47, 401, 445, 601) ou un mot-clé (ex: attente, CNaPS, TVA, caisse, amortissement)..."
+              class="w-full pl-11 pr-24 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm sm:text-base transition"
+            />
+            <button
+              id="clear-search-btn"
+              onclick="clearSearch()"
+              class="hidden absolute inset-y-2 right-2 px-3 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition"
+            >
+              Effacer
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtres par classe -->
+        <div class="mt-4 flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Filtrer par classe :</span>
+          <button onclick="setClassFilter('all')" id="filter-all" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">
+            Toutes (1-7)
+          </button>
+          <button onclick="setClassFilter('1')" id="filter-1" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            1 • Capitaux
+          </button>
+          <button onclick="setClassFilter('2')" id="filter-2" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            2 • Immobilisations
+          </button>
+          <button onclick="setClassFilter('3')" id="filter-3" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            3 • Stocks
+          </button>
+          <button onclick="setClassFilter('4')" id="filter-4" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            4 • Tiers
+          </button>
+          <button onclick="setClassFilter('5')" id="filter-5" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            5 • Financiers
+          </button>
+          <button onclick="setClassFilter('6')" id="filter-6" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            6 • Charges
+          </button>
+          <button onclick="setClassFilter('7')" id="filter-7" class="class-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            7 • Produits
+          </button>
+        </div>
+      </div>
+
+      <!-- Grille Résultats + Fiche Détaillée -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Liste des résultats -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Comptes correspondants (<span id="results-count">0</span>)
+            </span>
+            <span class="text-xs text-slate-400">Cliquez sur un compte pour voir son fonctionnement</span>
+          </div>
+          <div id="search-results-list" class="divide-y divide-slate-100 max-h-[620px] overflow-y-auto custom-scrollbar">
+            <!-- Rempli dynamiquement en JS -->
+          </div>
+        </div>
+
+        <!-- Panneau de détail du compte sélectionné -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 sticky top-36" id="account-detail-panel">
+          <!-- Rempli dynamiquement en JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 2 : ASSISTANT D'IMPUTATION ("QUEL COMPTE ?")       -->
+    <!-- ========================================================= -->
+    <section id="tab-assistant" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3">
+            Aide à la saisie comptable • PCG 2005 Madagascar
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Quel compte utiliser pour mon opération ?</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Décrivez votre opération en langage naturel (ex: <em>"virement reçu sans nom du client"</em>, <em>"vente d'un véhicule d'occasion"</em>, <em>"cotisation CNaPS et OSTIE"</em>, <em>"achat de marchandises avec TVA"</em>).
+          </p>
+        </div>
+
+        <!-- Zone de saisie d'interrogation -->
+        <div class="mt-5 flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            id="assistant-input"
+            onkeydown="if(event.key==='Enter') runAssistant()"
+            placeholder="Décrivez votre opération comptable ici..."
+            class="flex-1 px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm sm:text-base"
+          />
+          <button
+            onclick="runAssistant()"
+            class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Trouver l'imputation
+          </button>
+        </div>
+
+        <!-- Exemples de cas fréquents -->
+        <div class="mt-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Cas pratiques fréquents (cliquez pour tester) :</p>
+          <div class="flex flex-wrap gap-2" id="assistant-presets">
+            <!-- Généré par JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Résultat de l'analyse -->
+      <div id="assistant-results" class="space-y-4">
+        <!-- Rempli dynamiquement en JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 3 : LISTE COMPLÈTE PAR CLASSE                      -->
+    <!-- ========================================================= -->
+    <section id="tab-tree" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Nomenclature complète du PCG 2005 (Classes 1 à 7)</h2>
+          <p class="text-sm text-slate-600 mt-0.5">Arborescence officielle des comptes de bilan (Classes 1 à 5) et de gestion (Classes 6 et 7).</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="toggleAllClasses(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Tout déplier
+          </button>
+          <button onclick="toggleAllClasses(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Tout replier
+          </button>
+        </div>
+      </div>
+
+      <div id="classes-tree-container" class="space-y-4">
+        <!-- Rempli dynamiquement en JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 4 : ÉTATS FINANCIERS PCG 2005                      -->
+    <!-- ========================================================= -->
+    <section id="tab-statements" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">États Financiers — PCG 2005 Madagascar</h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Cliquez sur n'importe quelle rubrique pour afficher les numéros de comptes PCG 2005 qui l'alimentent.
+            </p>
+          </div>
+          <!-- Sous-navigation états financiers -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchStatement('bilan')" id="stmt-btn-bilan" class="stmt-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">
+              Bilan (Actif / Passif)
+            </button>
+            <button onclick="switchStatement('cdr-nature')" id="stmt-btn-cdr-nature" class="stmt-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Compte de Résultat (Nature)
+            </button>
+            <button onclick="switchStatement('cdr-fonction')" id="stmt-btn-cdr-fonction" class="stmt-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Compte de Résultat (Fonction)
+            </button>
+            <button onclick="switchStatement('tft')" id="stmt-btn-tft" class="stmt-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Flux de Trésorerie (TFT)
+            </button>
+            <button onclick="switchStatement('tvcp')" id="stmt-btn-tvcp" class="stmt-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Variation Capitaux Propres & SMT
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Encadré d'explication de la rubrique cliquée -->
+      <div id="statement-account-inspector" class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Correspondance des comptes PCG 2005</span>
+          <h3 id="inspector-title" class="text-base font-bold text-slate-900 mt-0.5">Sélectionnez une ligne d'un état financier ci-dessous</h3>
+          <p id="inspector-desc" class="text-sm text-slate-600 mt-0.5">Vous verrez immédiatement les comptes concernés et pourrez les consulter dans la nomenclature.</p>
+        </div>
+        <div id="inspector-badges" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Contenu de l'état financier sélectionné -->
+      <div id="statement-content">
+        <!-- Rempli dynamiquement en JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-700">Plan Comptable Général 2005 (PCG 2005) — République de Madagascar</strong> • Conforme au Décret n° 2004-272 du 18 février 2004 (cohérent avec les normes IAS/IFRS).
+      </div>
+      <div>
+        Cliquez sur un numéro de compte pour le copier.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // BASE DE DONNÉES COMPLÈTE DU PCG 2005 MADAGASCAR (CLASSES 1 À 7)
+    // =========================================================================
+    const CLASSES_INFO = {
+      '1': {
+        name: 'Classe 1 : Comptes de capitaux',
+        type: 'Bilan (Passif / Capitaux propres & Passifs non courants)',
+        color: 'bg-blue-100 text-blue-800 border-blue-200',
+        dot: 'bg-blue-600',
+        description: 'Regroupe les moyens de financement mis à la disposition de l’entité de façon durable : capital, réserves, résultat, subventions d’investissement, provisions pour charges et emprunts à long et moyen terme.'
+      },
+      '2': {
+        name: 'Classe 2 : Comptes d’immobilisations',
+        type: 'Bilan (Actif non courant)',
+        color: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        dot: 'bg-emerald-600',
+        description: 'Enregistre les biens et valeurs destinés à rester durablement sous la même forme dans l’entité (incorporelles, corporelles, financières) ainsi que leurs amortissements (28) et pertes de valeur (29).'
+      },
+      '3': {
+        name: 'Classe 3 : Comptes de stocks et en-cours',
+        type: 'Bilan (Actif courant)',
+        color: 'bg-amber-100 text-amber-800 border-amber-200',
+        dot: 'bg-amber-600',
+        description: 'Comprend l’ensemble des biens acquis ou produits par l’entité et destinés à être vendus ou consommés dans le processus de production ou de prestation de services, ainsi que leurs pertes de valeur (39).'
+      },
+      '4': {
+        name: 'Classe 4 : Comptes de tiers',
+        type: 'Bilan (Actif courant ou Passif courant)',
+        color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        dot: 'bg-indigo-600',
+        description: 'Enregistre les créances et les dettes liées aux opérations non exclusivement financières faites avec des tiers (fournisseurs, clients, personnel, organismes sociaux CNaPS/OSTIE, État, associés, débiteurs/créditeurs divers 46, comptes d’attente 47).'
+      },
+      '5': {
+        name: 'Classe 5 : Comptes financiers',
+        type: 'Bilan (Actif courant / Trésorerie)',
+        color: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+        dot: 'bg-cyan-600',
+        description: 'Enregistre les mouvements de valeurs en espèces, chèques, virements, effets, placements financiers à court terme et opérations avec les banques et établissements financiers.'
+      },
+      '6': {
+        name: 'Classe 6 : Comptes de charges',
+        type: 'Compte de Résultat (Charges)',
+        color: 'bg-rose-100 text-rose-800 border-rose-200',
+        dot: 'bg-rose-600',
+        description: 'Regroupe les charges imputables à l’exercice : achats consommés, services extérieurs, impôts et taxes, charges de personnel, charges financières, dotations aux amortissements et impôts sur les bénéfices.'
+      },
+      '7': {
+        name: 'Classe 7 : Comptes de produits',
+        type: 'Compte de Résultat (Produits)',
+        color: 'bg-teal-100 text-teal-800 border-teal-200',
+        dot: 'bg-teal-600',
+        description: 'Regroupe les produits de l’exercice : ventes de marchandises, production vendue, production stockée ou immobilisée, subventions d’exploitation, produits financiers et reprises sur provisions.'
+      }
+    };
+
+    const PCG_ACCOUNTS = [
+      // --- CLASSE 1 : COMPTES DE CAPITAUX ---
+      { code: '10', label: 'Capital, réserves et assimilés', cls: '1', level: 2, sens: 'Créditeur', usage: 'Regroupe les apports des associés/actionnaires, les primes liées au capital, les écarts de réévaluation et les réserves.', example: 'Constitution de société ou augmentation de capital.' },
+      { code: '101', label: 'Capital émis ou capital social ou fonds de dotation', cls: '1', level: 3, sens: 'Créditeur', usage: 'Représente la valeur nominale des actions ou parts sociales apportées par les associés (SARL, SA, etc.).', example: 'Crédit lors de la souscription du capital social.' },
+      { code: '1011', label: 'Capital souscrit - non appelé', cls: '1', level: 4, sens: 'Créditeur', usage: 'Fraction du capital souscrit dont le versement n’a pas encore été exigé par les dirigeants.' },
+      { code: '1012', label: 'Capital souscrit - appelé, non versé', cls: '1', level: 4, sens: 'Créditeur', usage: 'Fraction du capital appelée auprès des associés en attente de versement effectif.' },
+      { code: '1013', label: 'Capital souscrit - appelé, versé, non amorti', cls: '1', level: 4, sens: 'Créditeur', usage: 'Capital effectivement libéré par les associés.' },
+      { code: '104', label: 'Primes liées au capital social', cls: '1', level: 3, sens: 'Créditeur', usage: 'Primes d’émission, de fusion, d’apport ou de conversion d’obligations en actions.' },
+      { code: '105', label: 'Écart d’évaluation', cls: '1', level: 3, sens: 'Créditeur / Débiteur', usage: 'Plus-values ou moins-values latentes constatées lors de l’évaluation à la juste valeur de certains actifs.' },
+      { code: '106', label: 'Réserves (légale, statutaire, ordinaire, réglementée)', cls: '1', level: 3, sens: 'Créditeur', usage: 'Bénéfices affectés durablement à l’entreprise par décision de l’Assemblée Générale (ex: réserve légale de 5% à Madagascar jusqu’à 10% du capital).' },
+      { code: '1061', label: 'Réserve légale', cls: '1', level: 4, sens: 'Créditeur', usage: 'Dotation obligatoire prélevée sur le bénéfice net de l’exercice.' },
+      { code: '1062', label: 'Réserves statutaires ou contractuelles', cls: '1', level: 4, sens: 'Créditeur', usage: 'Réserves constituées en application des statuts de la société.' },
+      { code: '1068', label: 'Autres réserves (facultatives)', cls: '1', level: 4, sens: 'Créditeur', usage: 'Réserves librement décidées par l’assemblée générale.' },
+      { code: '107', label: 'Écart d’équivalence', cls: '1', level: 3, sens: 'Créditeur / Débiteur', usage: 'Écart constaté lorsque des titres de participation sont évalués par équivalence.' },
+      { code: '108', label: 'Compte de l’exploitant', cls: '1', level: 3, sens: 'Créditeur / Débiteur', usage: 'Utilisé dans les entreprises individuelles pour enregistrer les apports et prélèvements de l’exploitant.' },
+      { code: '109', label: 'Actionnaires, capital souscrit non appelé', cls: '1', level: 3, sens: 'Débiteur', usage: 'Contrepartie du compte 1011 pour la fraction non appelée du capital (vient en soustraction des capitaux propres).' },
+
+      { code: '11', label: 'Report à nouveau', cls: '1', level: 2, sens: 'Créditeur ou Débiteur', usage: 'Résultats des exercices antérieurs dont l’affectation définitive a été reportée par l’assemblée générale.' },
+      { code: '110', label: 'Report à nouveau (solde créditeur)', cls: '1', level: 3, sens: 'Créditeur', usage: 'Bénéfices antérieurs non distribués et non mis en réserve.' },
+      { code: '119', label: 'Report à nouveau (solde débiteur)', cls: '1', level: 3, sens: 'Débiteur', usage: 'Pertes antérieures non encore imputées sur des réserves ou sur le capital.' },
+
+      { code: '12', label: 'Résultat de l’exercice', cls: '1', level: 2, sens: 'Créditeur ou Débiteur', usage: 'Enregistre le bénéfice (120) ou la perte (129) de l’exercice comptable avant affectation.' },
+      { code: '120', label: 'Résultat de l’exercice (bénéfice)', cls: '1', level: 3, sens: 'Créditeur', usage: 'Solde créditeur du compte de résultat à la clôture.' },
+      { code: '129', label: 'Résultat de l’exercice (perte)', cls: '1', level: 3, sens: 'Débiteur', usage: 'Solde débiteur du compte de résultat à la clôture.' },
+
+      { code: '13', label: 'Produits et charges différés - hors cycle d’exploitation', cls: '1', level: 2, sens: 'Créditeur', usage: 'Subventions d’équipement, autres subventions d’investissement et impôts différés.' },
+      { code: '131', label: 'Subventions d’équipement', cls: '1', level: 3, sens: 'Créditeur', usage: 'Subventions reçues pour acquérir ou créer des immobilisations ; reprises progressivement en résultat (compte 757).' },
+      { code: '132', label: 'Autres subventions d’investissement', cls: '1', level: 3, sens: 'Créditeur', usage: 'Subventions destinées au financement d’activités à long terme.' },
+      { code: '133', label: 'Impôts différés actif', cls: '1', level: 3, sens: 'Débiteur', usage: 'Créances d’impôt sur les bénéfices récupérables au cours d’exercices futurs.' },
+      { code: '134', label: 'Impôts différés passif', cls: '1', level: 3, sens: 'Créditeur', usage: 'Dettes d’impôt sur les bénéfices payables au cours d’exercices futurs.' },
+
+      { code: '15', label: 'Provisions pour charges - passifs non courants', cls: '1', level: 2, sens: 'Créditeur', usage: 'Passifs dont l’échéance ou le montant est incertain à plus d’un an (litiges, garanties, retraites).' },
+      { code: '153', label: 'Provisions pour pensions et obligations similaires', cls: '1', level: 3, sens: 'Créditeur', usage: 'Engagements de retraite et indemnités de fin de carrière.' },
+      { code: '155', label: 'Provisions pour impôts', cls: '1', level: 3, sens: 'Créditeur', usage: 'Charge probable d’impôt rattachable à l’exercice mais différée.' },
+      { code: '156', label: 'Provisions pour renouvellement des immobilisations (concession)', cls: '1', level: 3, sens: 'Créditeur', usage: 'Obligations de renouvellement dans le cadre d’une concession de service public.' },
+      { code: '158', label: 'Autres provisions pour charges - passifs non courants', cls: '1', level: 3, sens: 'Créditeur', usage: 'Provisions pour litiges à long terme, remise en état de site, etc.' },
+
+      { code: '16', label: 'Emprunts et dettes assimilées', cls: '1', level: 2, sens: 'Créditeur', usage: 'Dettes financières contractées auprès des banques, obligataires ou crédit-bail.' },
+      { code: '161', label: 'Emprunts obligataires convertibles', cls: '1', level: 3, sens: 'Créditeur', usage: 'Obligations émises convertibles en actions.' },
+      { code: '163', label: 'Autres emprunts obligataires', cls: '1', level: 3, sens: 'Créditeur', usage: 'Emprunts obligataires ordinaires.' },
+      { code: '164', label: 'Emprunts auprès des établissements de crédit', cls: '1', level: 3, sens: 'Créditeur', usage: 'Emprunts bancaires à moyen et long terme (BFV-SG, BNI, BOA, BMOI, Baobab, etc.).' },
+      { code: '165', label: 'Dépôts et cautionnements reçus', cls: '1', level: 3, sens: 'Créditeur', usage: 'Garanties financières reçues de tiers (ex: dépôt de garantie reçu d’un locataire).' },
+      { code: '167', label: 'Dettes sur contrat de location-financement (crédit-bail)', cls: '1', level: 3, sens: 'Créditeur', usage: 'Dette correspondant à la valeur actualisée des paiements minimums au titre d’un contrat de location-financement.' },
+      { code: '168', label: 'Autres emprunts et dettes assimilées', cls: '1', level: 3, sens: 'Créditeur', usage: 'Autres dettes financières non bancaires.' },
+      { code: '1688', label: 'Intérêts courus sur emprunts et dettes assimilées', cls: '1', level: 4, sens: 'Créditeur', usage: 'Intérêts courus non échus à la clôture de l’exercice.' },
+
+      { code: '17', label: 'Dettes rattachées à des participations', cls: '1', level: 2, sens: 'Créditeur', usage: 'Dettes financières envers des sociétés du groupe ou sociétés liées.' },
+      { code: '18', label: 'Comptes de liaison des établissements et sociétés en participation', cls: '1', level: 2, sens: 'Débiteur / Créditeur', usage: 'Opérations entre le siège et les succursales/agences (doit être soldé dans le bilan global).' },
+
+      // --- CLASSE 2 : COMPTES D'IMMOBILISATIONS ---
+      { code: '20', label: 'Immobilisations incorporelles', cls: '2', level: 2, sens: 'Débiteur', usage: 'Actifs non monétaires identifiables sans substance physique : frais de développement, logiciels, brevets, fonds commercial.' },
+      { code: '203', label: 'Frais de développement immobilisables', cls: '2', level: 3, sens: 'Débiteur', usage: 'Coûts de développement remplissant les critères d’activation du PCG 2005 (faisabilité technique, intention d’achever, avantages économiques futurs).' },
+      { code: '204', label: 'Logiciels informatiques et assimilés', cls: '2', level: 3, sens: 'Débiteur', usage: 'Logiciels acquis ou créés à usage interne durable (comptabilité, ERP, gestion).' },
+      { code: '205', label: 'Concessions et droits similaires, brevets, licences, marques', cls: '2', level: 3, sens: 'Débiteur', usage: 'Droits de propriété industrielle et intellectuelle acquis.' },
+      { code: '207', label: 'Fonds commercial', cls: '2', level: 3, sens: 'Débiteur', usage: 'Éléments incorporels du fonds de commerce acquis (clientèle, achalandage, droit au bail).' },
+      { code: '208', label: 'Autres immobilisations incorporelles', cls: '2', level: 3, sens: 'Débiteur', usage: 'Autres actifs incorporels durables.' },
+
+      { code: '21', label: 'Immobilisations corporelles', cls: '2', level: 2, sens: 'Débiteur', usage: 'Actifs physiques détenus pour la production, la fourniture de services, la location ou à des fins administratives sur plus d’un exercice.' },
+      { code: '211', label: 'Terrains', cls: '2', level: 3, sens: 'Débiteur', usage: 'Terrains nus, aménagés, bâtis ou de gisement (non amortissables en règle générale).' },
+      { code: '212', label: 'Agencements et aménagements de terrain', cls: '2', level: 3, sens: 'Débiteur', usage: 'Clôtures, voies d’accès, travaux de drainage.' },
+      { code: '213', label: 'Constructions', cls: '2', level: 3, sens: 'Débiteur', usage: 'Bâtiments industriels, administratifs, commerciaux, installations générales intégrées.' },
+      { code: '215', label: 'Installations techniques, matériel et outillage industriels', cls: '2', level: 3, sens: 'Débiteur', usage: 'Machines industrielles, chaînes de production, outillage lourd.' },
+      { code: '218', label: 'Autres immobilisations corporelles', cls: '2', level: 3, sens: 'Débiteur', usage: 'Matériel de transport, matériel de bureau, matériel informatique, mobilier.' },
+      { code: '2181', label: 'Installations générales, agencements, aménagements divers', cls: '2', level: 4, sens: 'Débiteur', usage: 'Aménagements dans des locaux n’appartenant pas à l’entreprise.' },
+      { code: '2182', label: 'Matériel de transport', cls: '2', level: 4, sens: 'Débiteur', usage: 'Véhicules utilitaires, camions, voitures de société, motos.' },
+      { code: '2183', label: 'Matériel de bureau et matériel informatique', cls: '2', level: 4, sens: 'Débiteur', usage: 'Ordinateurs, serveurs, imprimantes, photocopieurs.' },
+      { code: '2184', label: 'Mobilier', cls: '2', level: 4, sens: 'Débiteur', usage: 'Bureaux, armoires, chaises, rayonnages.' },
+
+      { code: '22', label: 'Immobilisations mises en concession', cls: '2', level: 2, sens: 'Débiteur', usage: 'Biens mis à disposition par le concédant ou le concessionnaire dans le cadre d’une concession.' },
+      { code: '23', label: 'Immobilisations en cours', cls: '2', level: 2, sens: 'Débiteur', usage: 'Immobilisations non achevées à la clôture de l’exercice et avances/acomptes versés sur commandes d’immobilisations.' },
+      { code: '232', label: 'Immobilisations corporelles en cours', cls: '2', level: 3, sens: 'Débiteur', usage: 'Bâtiments ou machines en cours de construction/montage.' },
+      { code: '237', label: 'Immobilisations incorporelles en cours', cls: '2', level: 3, sens: 'Débiteur', usage: 'Logiciels ou projets de développement en cours de réalisation.' },
+      { code: '238', label: 'Avances et acomptes versés sur commandes d’immobilisations', cls: '2', level: 3, sens: 'Débiteur', usage: 'Acomptes réglés aux fournisseurs d’immobilisations avant livraison.' },
+
+      { code: '26', label: 'Participations et créances rattachées à des participations', cls: '2', level: 2, sens: 'Débiteur', usage: 'Titres dont la possession durable est estimée utile à l’activité de l’entreprise (filiales, sociétés associées).' },
+      { code: '261', label: 'Titres de participation', cls: '2', level: 3, sens: 'Débiteur', usage: 'Actions ou parts sociales détenues durablement pour exercer une influence ou un contrôle.' },
+      { code: '266', label: 'Créances rattachées à des participations', cls: '2', level: 3, sens: 'Débiteur', usage: 'Prêts à long terme accordés à des filiales ou participations.' },
+
+      { code: '27', label: 'Autres immobilisations financières', cls: '2', level: 2, sens: 'Débiteur', usage: 'Titres immobilisés autres que participations, prêts et dépôts de garantie versés.' },
+      { code: '274', label: 'Prêts', cls: '2', level: 3, sens: 'Débiteur', usage: 'Prêts accordés à des tiers ou au personnel à plus d’un an.' },
+      { code: '275', label: 'Dépôts et cautionnements versés', cls: '2', level: 3, sens: 'Débiteur', usage: 'Cautions versées (ex: caution de loyer, caution JIRAMA, garantie douanière).' },
+
+      { code: '28', label: 'Amortissements des immobilisations', cls: '2', level: 2, sens: 'Créditeur (vient en diminution de l’actif)', usage: 'Constate la répartition systématique du montant amortissable d’un actif sur sa durée d’utilité (contrepartie : compte 681).' },
+      { code: '280', label: 'Amortissements des immobilisations incorporelles', cls: '2', level: 3, sens: 'Créditeur', usage: 'Cumul des amortissements sur logiciels (2804), brevets (2805), etc.' },
+      { code: '281', label: 'Amortissements des immobilisations corporelles', cls: '2', level: 3, sens: 'Créditeur', usage: 'Cumul des amortissements sur constructions (2813), matériel industriel (2815), matériel de transport (28182), etc.' },
+
+      { code: '29', label: 'Pertes de valeur sur immobilisations', cls: '2', level: 2, sens: 'Créditeur (vient en diminution de l’actif)', usage: 'Constate la dépréciation d’une immobilisation lorsque sa valeur recouvrable devient inférieure à sa valeur nette comptable (test de dépréciation IAS 36 / PCG 2005).' },
+      { code: '290', label: 'Pertes de valeur sur immobilisations incorporelles', cls: '2', level: 3, sens: 'Créditeur', usage: 'Dépréciation exceptionnelle sur fonds commercial, brevets, logiciels.' },
+      { code: '291', label: 'Pertes de valeur sur immobilisations corporelles', cls: '2', level: 3, sens: 'Créditeur', usage: 'Dépréciation sur terrains, constructions ou matériels.' },
+      { code: '296', label: 'Pertes de valeur sur participations et créances rattachées', cls: '2', level: 3, sens: 'Créditeur', usage: 'Dépréciation des titres de filiales.' },
+
+      // --- CLASSE 3 : COMPTES DE STOCKS ET EN-COURS ---
+      { code: '31', label: 'Matières premières et fournitures', cls: '3', level: 2, sens: 'Débiteur', usage: 'Objets et substances destinés à être incorporés dans les produits fabriqués.' },
+      { code: '32', label: 'Autres approvisionnements', cls: '3', level: 2, sens: 'Débiteur', usage: 'Matières consommables, fournitures de bureau/atelier, emballages.' },
+      { code: '321', label: 'Matières consommables', cls: '3', level: 3, sens: 'Débiteur', usage: 'Carburants, lubrifiants, produits d’entretien stockés.' },
+      { code: '322', label: 'Fournitures consommables', cls: '3', level: 3, sens: 'Débiteur', usage: 'Fournitures de bureau, pièces de rechange.' },
+      { code: '326', label: 'Emballages', cls: '3', level: 3, sens: 'Débiteur', usage: 'Emballages perdus ou récupérables non identifiables.' },
+      { code: '33', label: 'En-cours de production de biens', cls: '3', level: 2, sens: 'Débiteur', usage: 'Produits et travaux en cours de fabrication à la clôture.' },
+      { code: '34', label: 'En-cours de production de services', cls: '3', level: 2, sens: 'Débiteur', usage: 'Études et prestations de services en cours d’exécution à la clôture.' },
+      { code: '35', label: 'Stocks de produits', cls: '3', level: 2, sens: 'Débiteur', usage: 'Produits intermédiaires, produits finis et produits résiduels fabriqués par l’entreprise.' },
+      { code: '355', label: 'Produits finis', cls: '3', level: 3, sens: 'Débiteur', usage: 'Produits ayant atteint un stade d’achèvement définitif prêts à la vente.' },
+      { code: '37', label: 'Stocks de marchandises', cls: '3', level: 2, sens: 'Débiteur', usage: 'Biens achetés pour être revendus en l’état sans transformation (activités commerciales).' },
+      { code: '38', label: 'Stocks à l’extérieur (en cours de route, en dépôt ou en consignation)', cls: '3', level: 2, sens: 'Débiteur', usage: 'Marchandises ou matières dont l’entreprise est propriétaire mais qui sont en transit (ex: importations en mer) ou en dépôt chez des tiers.' },
+      { code: '39', label: 'Pertes de valeur sur stocks et en-cours', cls: '3', level: 2, sens: 'Créditeur (diminution de l’actif)', usage: 'Dépréciation des stocks lorsque leur valeur nette de réalisation est inférieure au coût de revient (ex: stocks périmés ou abîmés).' },
+      { code: '397', label: 'Pertes de valeur sur stocks de marchandises', cls: '3', level: 3, sens: 'Créditeur', usage: 'Dépréciation constatée sur les stocks de marchandises.' },
+
+      // --- CLASSE 4 : COMPTES DE TIERS ---
+      { code: '40', label: 'Fournisseurs et comptes rattachés', cls: '4', level: 2, sens: 'Créditeur', usage: 'Dettes et avances liées à l’acquisition de biens ou de services dans le cadre de l’exploitation.' },
+      { code: '401', label: 'Fournisseurs de biens et services', cls: '4', level: 3, sens: 'Créditeur', usage: 'Crédité du montant TTC des factures d’achats de marchandises, matières ou prestations ; débité lors du règlement.' },
+      { code: '403', label: 'Fournisseurs - effets à payer', cls: '4', level: 3, sens: 'Créditeur', usage: 'Dettes fournisseurs matérialisées par une lettre de change ou un billet à ordre accepté.' },
+      { code: '404', label: 'Fournisseurs d’immobilisations', cls: '4', level: 3, sens: 'Créditeur', usage: 'Dettes envers les fournisseurs lors de l’achat d’immobilisations (classe 2) à crédit.' },
+      { code: '408', label: 'Fournisseurs - factures non parvenues (FNP)', cls: '4', level: 3, sens: 'Créditeur', usage: 'À la clôture, enregistre les biens ou services déjà reçus dont la facture n’est pas encore arrivée.' },
+      { code: '409', label: 'Fournisseurs débiteurs : avances et acomptes versés, RRR à obtenir', cls: '4', level: 3, sens: 'Débiteur', usage: 'Avances versées aux fournisseurs avant facturation (4091) ou avoirs/ristournes à recevoir (4098).' },
+      { code: '4091', label: 'Fournisseurs - avances et acomptes versés sur commandes', cls: '4', level: 4, sens: 'Débiteur', usage: 'Acompte payé à un fournisseur avant la livraison.' },
+
+      { code: '41', label: 'Clients et comptes rattachés', cls: '4', level: 2, sens: 'Débiteur', usage: 'Créances liées à la vente de biens ou prestations de services rattachées au cycle d’exploitation.' },
+      { code: '411', label: 'Clients', cls: '4', level: 3, sens: 'Débiteur', usage: 'Débité du montant TTC des factures de ventes ; crédité lors de l’encaissement.' },
+      { code: '413', label: 'Clients - effets à recevoir', cls: '4', level: 3, sens: 'Débiteur', usage: 'Créances clients matérialisées par un effet de commerce accepté.' },
+      { code: '416', label: 'Clients douteux ou litigieux', cls: '4', level: 3, sens: 'Débiteur', usage: 'Créances clients présentant un risque de non-recouvrement (reclassement depuis le 411 avant constitution d’une perte de valeur en 491).' },
+      { code: '418', label: 'Clients - produits non encore facturés (FAE)', cls: '4', level: 3, sens: 'Débiteur', usage: 'Factures à établir à la clôture pour des livraisons ou prestations déjà réalisées.' },
+      { code: '419', label: 'Clients créditeurs : avances reçues, RRR à accorder', cls: '4', level: 3, sens: 'Créditeur', usage: 'Acomptes encaissés des clients avant livraison/facturation (4191) ou avoirs à établir (4198).' },
+      { code: '4191', label: 'Clients - avances et acomptes reçus sur commandes', cls: '4', level: 4, sens: 'Créditeur', usage: 'Acompte reçu d’un client avant l’exécution de la vente.' },
+
+      { code: '42', label: 'Personnel et comptes rattachés', cls: '4', level: 2, sens: 'Créditeur (ou Débiteur pour avances)', usage: 'Opérations avec les salariés de l’entreprise (rémunérations nettes à payer, avances, acomptes, congés à payer).' },
+      { code: '421', label: 'Personnel - rémunérations dues', cls: '4', level: 3, sens: 'Créditeur', usage: 'Crédité du salaire net à payer lors de la centralisation de la paie ; débité lors du paiement des salaires.' },
+      { code: '425', label: 'Personnel - avances et acomptes accordés', cls: '4', level: 3, sens: 'Débiteur', usage: 'Avances sur salaire ou acomptes de quinzaine versés aux employés, à déduire sur la paie.' },
+      { code: '427', label: 'Personnel - oppositions', cls: '4', level: 3, sens: 'Créditeur', usage: 'Saisies-arrêts sur salaires retenues pour le compte de tiers.' },
+      { code: '428', label: 'Personnel - charges à payer et produits à recevoir', cls: '4', level: 3, sens: 'Créditeur', usage: 'Provision pour congés payés et primes de fin d’année dues au personnel à la clôture (4282).' },
+
+      { code: '43', label: 'Organismes sociaux et comptes rattachés', cls: '4', level: 2, sens: 'Créditeur', usage: 'Dettes envers les organismes de sécurité sociale et de santé (à Madagascar : CNaPS, OSTIE, AMIT, FUNHECE, SMIE, etc.).' },
+      { code: '431', label: 'Sécurité sociale (CNaPS)', cls: '4', level: 3, sens: 'Créditeur', usage: 'Cotisations salariales (1%) et patronales (13%) dues à la Caisse Nationale de Prévoyance Sociale (CNaPS).' },
+      { code: '432', label: 'Autres organismes sociaux (OSTIE / OSIE)', cls: '4', level: 3, sens: 'Créditeur', usage: 'Cotisations salariales (1%) et patronales (5%) dues aux organismes sanitaires interentreprises (OSTIE, AMIT, etc.).' },
+      { code: '438', label: 'Organismes sociaux - charges à payer et produits à recevoir', cls: '4', level: 3, sens: 'Créditeur', usage: 'Charges sociales sur congés à payer et primes à la clôture.' },
+
+      { code: '44', label: 'État, collectivités publiques, organismes internationaux', cls: '4', level: 2, sens: 'Créditeur ou Débiteur', usage: 'Opérations fiscales et subventions avec l’Administration fiscale malgache (DGI), la Douane et les collectivités.' },
+      { code: '441', label: 'État et autres collectivités publiques - subventions à recevoir', cls: '4', level: 3, sens: 'Débiteur', usage: 'Subventions accordées mais non encore encaissées.' },
+      { code: '442', label: 'État - impôts et taxes recouvrables sur des tiers (IRSA, IRCM)', cls: '4', level: 3, sens: 'Créditeur', usage: 'Impôt sur les Revenus Salariaux et Assimilés (IRSA) retenu sur les salaires et reversé au Trésor.' },
+      { code: '443', label: 'Opérations particulières avec l’État et les collectivités publiques', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Crédits d’impôts, obligations cautionnées, opérations douanières.' },
+      { code: '444', label: 'État - impôts sur les résultats (IR / IS / Minimum de perception)', cls: '4', level: 3, sens: 'Créditeur / Débiteur', usage: 'Acomptes provisionnels d’Impôt sur les Revenus (IR) ou Impôt Synthétique (IS) versés et solde à payer.' },
+      { code: '445', label: 'État - taxes sur le chiffre d’affaires (TVA)', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Suivi de la Taxe sur la Valeur Ajoutée (20% à Madagascar) : TVA déductible, TVA collectée, TVA à décaisser ou crédit de TVA.' },
+      { code: '4455', label: 'TVA à décaisser', cls: '4', level: 4, sens: 'Créditeur', usage: 'TVA nette à payer au Trésor Public après déclaration mensuelle.' },
+      { code: '4456', label: 'Taxes sur le chiffre d’affaires déductibles (TVA déductible)', cls: '4', level: 4, sens: 'Débiteur', usage: 'TVA récupérable sur les achats de biens, services et immobilisations.' },
+      { code: '4457', label: 'Taxes sur le chiffre d’affaires collectées (TVA collectée)', cls: '4', level: 4, sens: 'Créditeur', usage: 'TVA facturée aux clients sur les ventes et prestations.' },
+      { code: '4458', label: 'Taxes sur le chiffre d’affaires à régulariser ou en attente', cls: '4', level: 4, sens: 'Débiteur / Créditeur', usage: 'TVA sur factures non parvenues ou factures à établir, et crédit de TVA à reporter.' },
+      { code: '447', label: 'Autres impôts, taxes et versements assimilés', cls: '4', level: 3, sens: 'Créditeur', usage: 'Droit d’accise (DA), taxe professionnelle, impôts fonciers (IFT/IFPB), droits d’enregistrement à payer.' },
+      { code: '448', label: 'État - charges à payer et produits à recevoir', cls: '4', level: 3, sens: 'Créditeur / Débiteur', usage: 'Impôts et taxes rattachables à l’exercice non encore liquidés à la clôture.' },
+
+      { code: '45', label: 'Groupe et associés', cls: '4', level: 2, sens: 'Créditeur ou Débiteur', usage: 'Opérations financières courantes avec les sociétés du groupe et les associés/actionnaires.' },
+      { code: '451', label: 'Opérations groupe', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Avances et comptes courants entre société mère et filiales.' },
+      { code: '455', label: 'Associés - comptes courants', cls: '4', level: 3, sens: 'Créditeur', usage: 'Sommes mises temporairement à la disposition de la société par les associés (apports en compte courant d’associé).' },
+      { code: '456', label: 'Associés - opérations sur le capital', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Apports à recevoir lors de la constitution ou augmentation de capital, ou remboursement de capital.' },
+      { code: '457', label: 'Associés - dividendes à payer', cls: '4', level: 3, sens: 'Créditeur', usage: 'Dividendes votés par l’assemblée générale en attente de paiement aux associés.' },
+
+      { code: '46', label: 'Débiteurs divers et créditeurs divers', cls: '4', level: 2, sens: 'Débiteur ou Créditeur', usage: 'Créances et dettes CERTAINES et IDENTIFIÉES envers des tiers hors cycle courant clients/fournisseurs (ex: cession d’immobilisation à encaisser, indemnité d’assurance à recevoir, débours).' },
+      { code: '462', label: 'Créances sur cessions d’immobilisations', cls: '4', level: 3, sens: 'Débiteur', usage: 'Débité du prix de vente TTC lorsqu’une immobilisation (véhicule, matériel) est cédée à crédit ; crédité lors de l’encaissement.' },
+      { code: '464', label: 'Dettes sur acquisitions de valeurs mobilières de placement', cls: '4', level: 3, sens: 'Créditeur', usage: 'Sommes dues suite à l’achat de titres de placement.' },
+      { code: '465', label: 'Créances sur cessions de valeurs mobilières de placement', cls: '4', level: 3, sens: 'Débiteur', usage: 'Sommes à recevoir suite à la vente de titres de placement.' },
+      { code: '467', label: 'Autres comptes débiteurs ou créditeurs', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Créances ou dettes diverses envers des tiers identifiés (ex: indemnités d’assurance à recevoir, sommes reçues pour compte de tiers).' },
+      { code: '468', label: 'Divers - charges à payer et produits à recevoir', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Produits divers à recevoir ou charges diverses à payer à la clôture hors cycle clients/fournisseurs.' },
+
+      { code: '47', label: 'Comptes transitoires ou d’attente', cls: '4', level: 2, sens: 'Débiteur ou Créditeur (provisoire)', usage: 'Compte PROVISOIRE utilisé lorsqu’une opération ne peut pas être imputée de façon certaine immédiatement (ex: virement bancaire reçu sans nom d’émetteur, pièce manquante). Doit obligatoirement être soldé avant la clôture !' },
+      { code: '471', label: 'Comptes d’attente (recettes ou dépenses à classer)', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Enregistrement temporaire d’un encaissement (crédit 471) ou décaissement (débit 471) en attente de justificatif ou d’identification du tiers.' },
+      { code: '476', label: 'Différences de conversion - Actif', cls: '4', level: 3, sens: 'Débiteur', usage: 'Pertes latentes de change sur créances et dettes en devises à la clôture (le cas échéant).' },
+      { code: '477', label: 'Différences de conversion - Passif', cls: '4', level: 3, sens: 'Créditeur', usage: 'Gains latents de change sur créances et dettes en devises à la clôture.' },
+      { code: '478', label: 'Autres comptes transitoires', cls: '4', level: 3, sens: 'Débiteur / Créditeur', usage: 'Opérations de régularisation temporaire en cours d’exercice.' },
+
+      { code: '48', label: 'Charges ou produits constatés d’avance et provisions', cls: '4', level: 2, sens: 'Débiteur ou Créditeur', usage: 'Régularisations de fin d’exercice (principe de séparation des exercices) et provisions passifs courants (< 1 an).' },
+      { code: '481', label: 'Provisions - passifs courants', cls: '4', level: 3, sens: 'Créditeur', usage: 'Provisions pour risques et charges dont l’échéance probable est inférieure à 12 mois.' },
+      { code: '486', label: 'Charges constatées d’avance (CCA)', cls: '4', level: 3, sens: 'Débiteur', usage: 'Charges comptabilisées durant l’exercice mais concernant l’exercice suivant (ex: prime d’assurance ou loyer payé d’avance).' },
+      { code: '487', label: 'Produits constatés d’avance (PCA)', cls: '4', level: 3, sens: 'Créditeur', usage: 'Produits facturés durant l’exercice mais concernant une prestation de l’exercice suivant.' },
+
+      { code: '49', label: 'Pertes de valeur sur comptes de tiers', cls: '4', level: 2, sens: 'Créditeur (diminution de l’actif)', usage: 'Dépréciation des créances douteuses ou irrécouvrables.' },
+      { code: '491', label: 'Pertes de valeur sur comptes de clients', cls: '4', level: 3, sens: 'Créditeur', usage: 'Constate la perte probable sur le montant HT d’une créance client douteuse (compte 416).' },
+      { code: '496', label: 'Pertes de valeur sur comptes de débiteurs divers', cls: '4', level: 3, sens: 'Créditeur', usage: 'Dépréciation sur créances diverses (compte 46).' },
+
+      // --- CLASSE 5 : COMPTES FINANCIERS ---
+      { code: '50', label: 'Valeurs mobilières de placement', cls: '5', level: 2, sens: 'Débiteur', usage: 'Titres acquis à court terme en vue de réaliser un gain à brève échéance (actions, obligations, bons du Trésor).' },
+      { code: '503', label: 'Actions', cls: '5', level: 3, sens: 'Débiteur', usage: 'Actions détenues en placement de trésorerie à court terme.' },
+      { code: '506', label: 'Obligations et bons du Trésor à court terme', cls: '5', level: 3, sens: 'Débiteur', usage: 'Titres de créance négociables et BTA (Bons du Trésor par Adjudication).' },
+      { code: '508', label: 'Autres valeurs mobilières de placement et créances assimilées', cls: '5', level: 3, sens: 'Débiteur', usage: 'Autres placements liquides à court terme.' },
+
+      { code: '51', label: 'Banques, établissements financiers et assimilés', cls: '5', level: 2, sens: 'Débiteur (ou Créditeur si découvert)', usage: 'Mouvements sur les comptes bancaires (Ariary et Devises), chèques à encaisser et mobile money professionnel.' },
+      { code: '511', label: 'Valeurs à l’encaissement (chèques et effets remis à l’encaissement)', cls: '5', level: 3, sens: 'Débiteur', usage: 'Chèques reçus des clients et remis à la banque en attente de crédit en compte.' },
+      { code: '512', label: 'Banques - comptes courants', cls: '5', level: 3, sens: 'Débiteur', usage: 'Débité des encaissements (virements reçus, remises de chèques) ; crédité des décaissements (chèques émis, virements émis, prélèvements).' },
+      { code: '514', label: 'Chèques postaux (CCP)', cls: '5', level: 3, sens: 'Débiteur', usage: 'Avoirs auprès du service des chèques postaux (Paositra Malagasy).' },
+      { code: '517', label: 'Autres organismes financiers (dont Mobile Money : MVola, Orange Money, Airtel Money)', cls: '5', level: 3, sens: 'Débiteur', usage: 'Comptes marchands et portefeuilles électroniques professionnels.' },
+      { code: '519', label: 'Concours bancaires courants (découverts bancaires)', cls: '5', level: 3, sens: 'Créditeur', usage: 'Facilités de caisse et découverts bancaires à court terme.' },
+
+      { code: '52', label: 'Instruments de trésorerie', cls: '5', level: 2, sens: 'Débiteur / Créditeur', usage: 'Instruments financiers dérivés et opérations de couverture.' },
+      { code: '53', label: 'Caisse', cls: '5', level: 2, sens: 'TOUJOURS Débiteur ou nul', usage: 'Espèces en Ariary (531) ou en devises (532) détenues physiquement dans la caisse de l’entreprise. Un compte caisse ne peut JAMAIS être créditeur !' },
+      { code: '531', label: 'Caisse siège social / caisse principale (Ariary)', cls: '5', level: 3, sens: 'Débiteur', usage: 'Débité des entrées d’espèces ; crédité des sorties d’espèces.' },
+      { code: '532', label: 'Caisse en devises', cls: '5', level: 3, sens: 'Débiteur', usage: 'Espèces détenues en EUR, USD, etc.' },
+
+      { code: '54', label: 'Régies d’avances et accréditifs', cls: '5', level: 2, sens: 'Débiteur', usage: 'Fonds gérés par des régisseurs (ex: caisse menues dépenses chantier) ou lettres de crédit.' },
+      { code: '58', label: 'Virements internes', cls: '5', level: 2, sens: 'Soldé (nul)', usage: 'Compte de passage utilisé pour les transferts de fonds entre deux comptes de trésorerie (ex: retrait d’espèces à la banque pour alimenter la caisse).' },
+      { code: '581', label: 'Virements de fonds (Banque <-> Caisse)', cls: '5', level: 3, sens: 'Soldé (nul)', usage: 'Évite le double enregistrement lors d’un transfert entre la banque (512) et la caisse (531).' },
+      { code: '59', label: 'Pertes de valeur sur comptes financiers', cls: '5', level: 2, sens: 'Créditeur', usage: 'Dépréciation des valeurs mobilières de placement ou comptes financiers.' },
+
+      // --- CLASSE 6 : COMPTES DE CHARGES ---
+      { code: '60', label: 'Achats consommés', cls: '6', level: 2, sens: 'Débiteur', usage: 'Achats de matières, marchandises, fournitures non stockables et variation des stocks.' },
+      { code: '601', label: 'Achats stockés - Matières premières et fournitures', cls: '6', level: 3, sens: 'Débiteur', usage: 'Achats de matières destinées à entrer dans un processus de fabrication.' },
+      { code: '602', label: 'Achats stockés - Autres approvisionnements', cls: '6', level: 3, sens: 'Débiteur', usage: 'Achats de matières et fournitures consommables stockées.' },
+      { code: '603', label: 'Variations des stocks (approvisionnements et marchandises)', cls: '6', level: 3, sens: 'Débiteur / Créditeur', usage: 'Enregistre la variation entre stock initial et stock final (6031 matières, 6032 autres appro., 6037 marchandises).' },
+      { code: '604', label: 'Achats d’études et prestations de services', cls: '6', level: 3, sens: 'Débiteur', usage: 'Sous-traitance directement incorporée aux ouvrages ou prestations vendus.' },
+      { code: '605', label: 'Achats de matériels, équipements et travaux', cls: '6', level: 3, sens: 'Débiteur', usage: 'Petit matériel et équipements de faible valeur non immobilisés.' },
+      { code: '606', label: 'Achats non stockés de matières et fournitures (Eau, Électricité, Carburant, Fournitures bureau)', cls: '6', level: 3, sens: 'Débiteur', usage: 'Factures JIRAMA (eau et électricité), carburant direct, fournitures de bureau non stockées.' },
+      { code: '6061', label: 'Fournitures non stockables (eau, énergie, JIRAMA)', cls: '6', level: 4, sens: 'Débiteur', usage: 'Consommations d’eau et d’électricité.' },
+      { code: '6062', label: 'Carburants et lubrifiants non stockés', cls: '6', level: 4, sens: 'Débiteur', usage: 'Plein de carburant directement mis dans les véhicules.' },
+      { code: '6064', label: 'Fournitures administratives et de bureau', cls: '6', level: 4, sens: 'Débiteur', usage: 'Ramettes de papier, stylos, consommables informatiques courants.' },
+      { code: '607', label: 'Achats de marchandises', cls: '6', level: 3, sens: 'Débiteur', usage: 'Achats de biens destinés à être revendus en l’état (montant HT).' },
+      { code: '608', label: 'Frais accessoires d’achat', cls: '6', level: 3, sens: 'Débiteur', usage: 'Transport sur achats, droits de douane non récupérables, frais de transit.' },
+      { code: '609', label: 'Rabais, remises et ristournes obtenus sur achats', cls: '6', level: 3, sens: 'Créditeur', usage: 'Réductions commerciales obtenues hors facture initiale.' },
+
+      { code: '61', label: 'Services extérieurs', cls: '6', level: 2, sens: 'Débiteur', usage: 'Sous-traitance générale, locations, entretien et réparations, primes d’assurance, documentation.' },
+      { code: '611', label: 'Sous-traitance générale', cls: '6', level: 3, sens: 'Débiteur', usage: 'Prestations sous-traitées (gardiennage, nettoyage, etc.).' },
+      { code: '613', label: 'Locations', cls: '6', level: 3, sens: 'Débiteur', usage: 'Loyers de bureaux, entrepôts, terrains ou location de véhicules/matériels.' },
+      { code: '614', label: 'Charges locatives et charges de copropriété', cls: '6', level: 3, sens: 'Débiteur', usage: 'Charges annexes liées aux locaux loués.' },
+      { code: '615', label: 'Entretien, réparations et maintenance', cls: '6', level: 3, sens: 'Débiteur', usage: 'Réparation de véhicules, maintenance informatique, entretien des locaux.' },
+      { code: '616', label: 'Primes d’assurances', cls: '6', level: 3, sens: 'Débiteur', usage: 'Assurance multirisque professionnelle, assurance véhicules, responsabilité civile (ARO, Ny Havana, Allianz, etc.).' },
+      { code: '618', label: 'Divers (documentation, frais de colloques, séminaires)', cls: '6', level: 3, sens: 'Débiteur', usage: 'Abonnements professionnels, revues techniques.' },
+
+      { code: '62', label: 'Autres services extérieurs', cls: '6', level: 2, sens: 'Débiteur', usage: 'Personnel extérieur, honoraires, publicité, transports, déplacements, frais postaux et télécoms, frais bancaires.' },
+      { code: '621', label: 'Personnel extérieur à l’entreprise', cls: '6', level: 3, sens: 'Débiteur', usage: 'Personnel intérimaire ou détaché.' },
+      { code: '622', label: 'Rémunérations d’intermédiaires et honoraires', cls: '6', level: 3, sens: 'Débiteur', usage: 'Honoraires d’expert-comptable, avocat, notaire, commissaire aux comptes, consultant.' },
+      { code: '623', label: 'Publicité, publications, relations publiques', cls: '6', level: 3, sens: 'Débiteur', usage: 'Annonces presse, panneaux publicitaires, sponsoring, cadeaux clients.' },
+      { code: '624', label: 'Transports de biens et transports collectifs du personnel', cls: '6', level: 3, sens: 'Débiteur', usage: 'Frais de fret, livraison sur ventes, transport du personnel.' },
+      { code: '625', label: 'Déplacements, missions et réceptions', cls: '6', level: 3, sens: 'Débiteur', usage: 'Billets d’avion, frais d’hôtel, per diem de mission, frais de restaurant professionnel.' },
+      { code: '626', label: 'Frais postaux et de télécommunications', cls: '6', level: 3, sens: 'Débiteur', usage: 'Factures internet fibre, téléphonie mobile/fixe (Telma, Orange, Airtel), courrier.' },
+      { code: '627', label: 'Services bancaires et assimilés', cls: '6', level: 3, sens: 'Débiteur', usage: 'Frais de tenue de compte, commissions sur virements, frais de carte bancaire (hors intérêts).' },
+      { code: '628', label: 'Cotisations et divers', cls: '6', level: 3, sens: 'Débiteur', usage: 'Cotisations syndicales et professionnelles (GEM, SIM, Chambre de commerce).' },
+
+      { code: '63', label: 'Impôts, taxes et versements assimilés', cls: '6', level: 2, sens: 'Débiteur', usage: 'Impôts et taxes à la charge de l’entreprise (hors impôt sur les bénéfices et TVA récupérable).' },
+      { code: '631', label: 'Impôts, taxes et versements assimilés sur rémunérations', cls: '6', level: 3, sens: 'Débiteur', usage: 'Taxes assises sur les salaires (ex: contribution FMFP - Fonds Malgache de Formation Professionnelle).' },
+      { code: '635', label: 'Autres impôts et taxes', cls: '6', level: 3, sens: 'Débiteur', usage: 'Impôts fonciers (IFT, IFPB), droits d’enregistrement, vignettes, taxes communales.' },
+
+      { code: '64', label: 'Charges de personnel', cls: '6', level: 2, sens: 'Débiteur', usage: 'Rémunérations brutes du personnel et charges sociales patronales.' },
+      { code: '641', label: 'Rémunérations du personnel', cls: '6', level: 3, sens: 'Débiteur', usage: 'Salaires bruts, primes, heures supplémentaires, indemnités de congés payés.' },
+      { code: '644', label: 'Rémunérations des dirigeants (gérants, administrateurs)', cls: '6', level: 3, sens: 'Débiteur', usage: 'Rémunérations allouées aux dirigeants.' },
+      { code: '645', label: 'Charges de sécurité sociale et de prévoyance (Part patronale CNaPS / OSTIE)', cls: '6', level: 3, sens: 'Débiteur', usage: 'Cotisations patronales CNaPS (13%) et organisme sanitaire OSTIE/OSIE (5%).' },
+      { code: '646', label: 'Charges sociales sur rémunérations des dirigeants', cls: '6', level: 3, sens: 'Débiteur', usage: 'Cotisations sociales patronales afférentes aux dirigeants.' },
+      { code: '647', label: 'Autres charges sociales', cls: '6', level: 3, sens: 'Débiteur', usage: 'Œuvres sociales, cantine, médecine du travail.' },
+
+      { code: '65', label: 'Autres charges des activités ordinaires', cls: '6', level: 2, sens: 'Débiteur', usage: 'Redevances, moins-values sur cessions d’immobilisations, pertes sur créances irrécouvrables, pénalités.' },
+      { code: '651', label: 'Redevances pour concessions, brevets, licences, logiciels', cls: '6', level: 3, sens: 'Débiteur', usage: 'Redevances annuelles d’utilisation de licences ou franchises.' },
+      { code: '652', label: 'Moins-values sur sorties d’actifs immobilisés non financiers', cls: '6', level: 3, sens: 'Débiteur', usage: 'Perte constatée lors de la vente d’une immobilisation (lorsque Prix de cession < Valeur Nette Comptable).' },
+      { code: '654', label: 'Pertes sur créances irrécouvrables', cls: '6', level: 3, sens: 'Débiteur', usage: 'Créance client définitivement perdue (montant HT).' },
+      { code: '656', label: 'Amendes et pénalités, subventions accordées, dons', cls: '6', level: 3, sens: 'Débiteur', usage: 'Pénalités fiscales, amendes, dons et libéralités.' },
+      { code: '658', label: 'Autres charges de gestion courante', cls: '6', level: 3, sens: 'Débiteur', usage: 'Écarts de règlement mineurs, charges diverses de gestion.' },
+
+      { code: '66', label: 'Charges financières', cls: '6', level: 2, sens: 'Débiteur', usage: 'Intérêts d’emprunts, pertes de change, escomptes accordés.' },
+      { code: '661', label: 'Charges d’intérêts', cls: '6', level: 3, sens: 'Débiteur', usage: 'Intérêts sur emprunts bancaires (164), découverts (519) et comptes courants d’associés.' },
+      { code: '666', label: 'Pertes de change', cls: '6', level: 3, sens: 'Débiteur', usage: 'Pertes réalisées lors du règlement d’opérations en devises.' },
+      { code: '668', label: 'Autres charges financières', cls: '6', level: 3, sens: 'Débiteur', usage: 'Escomptes financiers accordés aux clients.' },
+
+      { code: '67', label: 'Éléments extraordinaires (charges)', cls: '6', level: 2, sens: 'Débiteur', usage: 'Charges résultant d’événements tout à fait exceptionnels et hors du contrôle de l’entité (ex: catastrophe naturelle majeure, expropriation).' },
+      { code: '68', label: 'Dotations aux amortissements, provisions et pertes de valeur', cls: '6', level: 2, sens: 'Débiteur', usage: 'Constatation comptable des amortissements et dépréciations de l’exercice.' },
+      { code: '681', label: 'Dotations - actifs non courants (amortissements et pertes de valeur)', cls: '6', level: 3, sens: 'Débiteur', usage: 'Dotation annuelle aux amortissements des immobilisations (contrepartie du compte 28).' },
+      { code: '685', label: 'Dotations - actifs courants (pertes de valeur sur stocks et créances)', cls: '6', level: 3, sens: 'Débiteur', usage: 'Dotation aux pertes de valeur sur stocks (39) et créances clients (491).' },
+
+      { code: '69', label: 'Impôts sur les bénéfices et assimilés', cls: '6', level: 2, sens: 'Débiteur (ou Créditeur pour impôt différé)', usage: 'Charge d’impôt sur les résultats de l’exercice (IR / IS / Minimum de perception).' },
+      { code: '695', label: 'Impôts sur les bénéfices (IR / IS)', cls: '6', level: 3, sens: 'Débiteur', usage: 'Impôt sur les Revenus (20% à Madagascar) ou minimum de perception dû au titre de l’exercice (contrepartie : 444).' },
+      { code: '692', label: 'Imposition différée actif', cls: '6', level: 3, sens: 'Créditeur', usage: 'Produit d’impôt différé constaté à la clôture.' },
+      { code: '693', label: 'Imposition différée passif', cls: '6', level: 3, sens: 'Débiteur', usage: 'Charge d’impôt différé constatée à la clôture.' },
+
+      // --- CLASSE 7 : COMPTES DE PRODUITS ---
+      { code: '70', label: 'Ventes de produits fabriqués, ventes de marchandises, prestations de services', cls: '7', level: 2, sens: 'Créditeur', usage: 'Chiffre d’affaires hors taxes réalisé par l’entreprise.' },
+      { code: '701', label: 'Ventes de produits finis', cls: '7', level: 3, sens: 'Créditeur', usage: 'Ventes de biens fabriqués par l’entreprise (montant HT).' },
+      { code: '702', label: 'Ventes de produits intermédiaires', cls: '7', level: 3, sens: 'Créditeur', usage: 'Ventes de produits semi-finis.' },
+      { code: '703', label: 'Ventes de produits résiduels', cls: '7', level: 3, sens: 'Créditeur', usage: 'Ventes de déchets, rebuts, matières de récupération.' },
+      { code: '704', label: 'Vente de travaux', cls: '7', level: 3, sens: 'Créditeur', usage: 'Facturation des entreprises de bâtiment et travaux publics (BTP).' },
+      { code: '705', label: 'Vente d’études', cls: '7', level: 3, sens: 'Créditeur', usage: 'Facturation des bureaux d’études et ingénierie.' },
+      { code: '706', label: 'Autres prestations de services', cls: '7', level: 3, sens: 'Créditeur', usage: 'Prestations de conseil, maintenance, transport, hôtellerie, informatique, etc. (montant HT).' },
+      { code: '707', label: 'Ventes de marchandises', cls: '7', level: 3, sens: 'Créditeur', usage: 'Ventes de biens achetés pour être revendus en l’état (activité commerciale, montant HT).' },
+      { code: '708', label: 'Produits des activités annexes', cls: '7', level: 3, sens: 'Créditeur', usage: 'Ports et frais accessoires refacturés, locations diverses, commissions.' },
+      { code: '709', label: 'Rabais, remises et ristournes accordés par l’entreprise', cls: '7', level: 3, sens: 'Débiteur', usage: 'Avoirs commerciaux accordés aux clients hors facture initiale.' },
+
+      { code: '71', label: 'Production stockée (ou déstockage)', cls: '7', level: 2, sens: 'Créditeur ou Débiteur', usage: 'Variation des stocks de produits fabriqués (35) et en-cours (33, 34) entre le début et la fin de l’exercice.' },
+      { code: '713', label: 'Variation des stocks (en-cours de production, produits)', cls: '7', level: 3, sens: 'Créditeur / Débiteur', usage: 'Crédité en cas de stockage (SF > SI), débité en cas de déstockage (SF < SI).' },
+
+      { code: '72', label: 'Production immobilisée', cls: '7', level: 2, sens: 'Créditeur', usage: 'Coût des travaux faits par l’entreprise pour elle-même (ex: construction d’un entrepôt ou développement d’un logiciel en interne).' },
+      { code: '721', label: 'Immobilisations incorporelles', cls: '7', level: 3, sens: 'Créditeur', usage: 'Contrepartie de l’activation d’un logiciel ou brevet créé en interne.' },
+      { code: '722', label: 'Immobilisations corporelles', cls: '7', level: 3, sens: 'Créditeur', usage: 'Contrepartie de l’activation d’une construction ou machine fabriquée par l’entreprise pour ses propres besoins.' },
+
+      { code: '74', label: 'Subventions d’exploitation', cls: '7', level: 2, sens: 'Créditeur', usage: 'Subventions reçues pour compenser l’insuffisance de certains produits d’exploitation ou faire face à des charges d’exploitation.' },
+      { code: '75', label: 'Autres produits opérationnels', cls: '7', level: 2, sens: 'Créditeur', usage: 'Redevances perçues, plus-values sur cessions d’immobilisations, quote-part des subventions d’investissement virée au résultat.' },
+      { code: '752', label: 'Plus-values sur sorties d’actifs immobilisés non financiers', cls: '7', level: 3, sens: 'Créditeur', usage: 'Gain réalisé lors de la vente d’une immobilisation (lorsque Prix de cession > Valeur Nette Comptable).' },
+      { code: '757', label: 'Quote-part des subventions d’investissement virée au résultat de l’exercice', cls: '7', level: 3, sens: 'Créditeur', usage: 'Reprise annuelle de la subvention d’équipement (compte 131) au rythme des amortissements.' },
+      { code: '758', label: 'Autres produits de gestion courante', cls: '7', level: 3, sens: 'Créditeur', usage: 'Indemnités d’assurance reçues (hors sinistre immobilisation), rentrées sur créances amorties.' },
+
+      { code: '76', label: 'Produits financiers', cls: '7', level: 2, sens: 'Créditeur', usage: 'Produits de participations, intérêts de placements, gains de change.' },
+      { code: '761', label: 'Produits de participations', cls: '7', level: 3, sens: 'Créditeur', usage: 'Dividendes reçus des filiales et participations.' },
+      { code: '762', label: 'Revenus des actifs financiers', cls: '7', level: 3, sens: 'Créditeur', usage: 'Intérêts des obligations, bons du Trésor (BTA) et prêts accordés.' },
+      { code: '766', label: 'Gains de change', cls: '7', level: 3, sens: 'Créditeur', usage: 'Gains réalisés lors de l’encaissement ou du règlement en devises.' },
+      { code: '768', label: 'Autres produits financiers', cls: '7', level: 3, sens: 'Créditeur', usage: 'Intérêts créditeurs sur comptes bancaires rémunérés, escomptes obtenus.' },
+
+      { code: '77', label: 'Éléments extraordinaires (produits)', cls: '7', level: 2, sens: 'Créditeur', usage: 'Produits résultant d’événements extraordinaires et exceptionnels.' },
+      { code: '78', label: 'Reprises sur provisions et pertes de valeur', cls: '7', level: 2, sens: 'Créditeur', usage: 'Annulation ou diminution d’une provision ou d’une perte de valeur devenue sans objet.' },
+      { code: '781', label: 'Reprises d’exploitation sur pertes de valeur et provisions - actifs non courants', cls: '7', level: 3, sens: 'Créditeur', usage: 'Reprise de perte de valeur sur immobilisations (29).' },
+      { code: '785', label: 'Reprises d’exploitation sur pertes de valeur et provisions - actifs courants', cls: '7', level: 3, sens: 'Créditeur', usage: 'Reprise de perte de valeur sur stocks (39) ou clients douteux (491).' }
+    ];
+
+    // =========================================================================
+    // BASE DE CONNAISSANCES POUR L'ASSISTANT D'IMPUTATION ("QUEL COMPTE ?")
+    // =========================================================================
+    const ASSISTANT_SCENARIOS = [
+      {
+        id: 'virement-inconnu',
+        title: 'Encaissement bancaire sans identification du client / motif inconnu',
+        keywords: ['virement', 'inconnu', 'sans nom', 'attente', 'relevé', 'non identifié', '47', '471', 'encaissement inconnu'],
+        summary: 'Lorsqu’une somme arrive en banque mais que l’origine (client, facture ou motif) n’est pas encore identifiée, il faut utiliser provisoirement le compte d’attente 471.',
+        entries: [
+          {
+            step: 'Étape 1 : À réception du relevé bancaire (imputation provisoire)',
+            lines: [
+              { sens: 'Débit', code: '512', label: 'Banques - comptes courants', note: 'Montant encaissé sur le relevé' },
+              { sens: 'Crédit', code: '471', label: 'Comptes d’attente (recettes à classer)', note: 'En attente d’identification du tiers' }
+            ]
+          },
+          {
+            step: 'Étape 2 : Dès que le client est identifié (régularisation obligatoire avant clôture)',
+            lines: [
+              { sens: 'Débit', code: '471', label: 'Comptes d’attente', note: 'Solde le compte d’attente' },
+              { sens: 'Crédit', code: '411', label: 'Clients (ou autre compte concerné)', note: 'Affectation définitive du règlement' }
+            ]
+          }
+        ],
+        tip: 'Règle PCG 2005 : Le compte 471 doit impérativement être analysé et soldé avant l’établissement des états financiers annuels.'
+      },
+      {
+        id: 'cession-immo',
+        title: 'Vente (cession) d’une immobilisation (véhicule, matériel) à crédit',
+        keywords: ['cession', 'vente véhicule', 'vente matériel', 'immobilisation', '46', '462', 'occasion', 'débiteur divers', 'plus-value'],
+        summary: 'La vente d’une immobilisation n’est pas une vente commerciale courante (pas de compte 411 ni 707). La créance sur l’acquéreur s’enregistre en 462 (Débiteurs divers) et le résultat de cession en 752 (plus-value) ou 652 (moins-value).',
+        entries: [
+          {
+            step: 'Enregistrement de la cession (exemple avec plus-value)',
+            lines: [
+              { sens: 'Débit', code: '462', label: 'Créances sur cessions d’immobilisations', note: 'Prix de cession TTC à recevoir' },
+              { sens: 'Débit', code: '28182', label: 'Amortissements du matériel de transport', note: 'Sortie du cumul des amortissements' },
+              { sens: 'Crédit', code: '2182', label: 'Matériel de transport', note: 'Sortie de la valeur d’origine brute' },
+              { sens: 'Crédit', code: '4457', label: 'TVA collectée (si applicable)', note: 'TVA sur cession' },
+              { sens: 'Crédit', code: '752', label: 'Plus-values sur sorties d’actifs (ou Débit 652 si moins-value)', note: 'Différence entre prix de cession HT et VNC' }
+            ]
+          }
+        ],
+        tip: 'Dès que l’acquéreur paie, on débite le 512 (Banque) par le crédit du 462.'
+      },
+      {
+        id: 'achat-marchandises',
+        title: 'Achat de marchandises à crédit avec TVA (20%)',
+        keywords: ['achat', 'marchandise', 'fournisseur', 'facture achat', 'tva', 'stock', '607', '401'],
+        summary: 'Les achats de marchandises destinées à la revente en l’état s’enregistrent en charge (607) pour le montant HT, avec la TVA récupérable en 4456 et la dette fournisseur TTC en 401.',
+        entries: [
+          {
+            step: 'Enregistrement de la facture fournisseur',
+            lines: [
+              { sens: 'Débit', code: '607', label: 'Achats de marchandises', note: 'Montant Hors Taxes (HT)' },
+              { sens: 'Débit', code: '4456', label: 'TVA déductible', note: 'TVA 20% récupérable' },
+              { sens: 'Crédit', code: '401', label: 'Fournisseurs de biens et services', note: 'Montant Toutes Taxes Comprises (TTC)' }
+            ]
+          }
+        ],
+        tip: 'Si l’achat concerne une immobilisation (ordinateur, véhicule), utilisez un compte de classe 2 (ex: 2183) et le compte 404 (Fournisseurs d’immobilisations).'
+      },
+      {
+        id: 'vente-marchandises-prestation',
+        title: 'Vente de marchandises ou prestation de services à un client',
+        keywords: ['vente', 'client', 'facture vente', 'prestation', 'service', 'chiffre d’affaires', '707', '706', '411'],
+        summary: 'La créance TTC est portée au débit du compte client 411, tandis que le produit HT va en 707 (marchandises), 701 (produits finis) ou 706 (services).',
+        entries: [
+          {
+            step: 'Émission de la facture client',
+            lines: [
+              { sens: 'Débit', code: '411', label: 'Clients', note: 'Montant TTC à encaisser' },
+              { sens: 'Crédit', code: '707', label: 'Ventes de marchandises (ou 706 Prestations de services)', note: 'Montant Hors Taxes (HT)' },
+              { sens: 'Crédit', code: '4457', label: 'TVA collectée', note: 'TVA 20% facturée au client' }
+            ]
+          }
+        ],
+        tip: 'En cas d’acompte reçu avant facturation, utilisez le compte 4191 (Clients - avances et acomptes reçus).'
+      },
+      {
+        id: 'paie-cnaps-ostie',
+        title: 'Comptabilisation de la paie et des cotisations CNaPS / OSTIE / IRSA',
+        keywords: ['salaire', 'paie', 'cnaps', 'ostie', 'irsa', 'personnel', 'cotisation', 'employé', '421', '431', '432', '641'],
+        summary: 'À Madagascar, la paie comprend le salaire brut (641), les retenues salariales (CNaPS 1%, OSTIE 1%, IRSA) et les charges patronales (CNaPS 13%, OSTIE 5% en 645).',
+        entries: [
+          {
+            step: '1. Constatation des salaires bruts et retenues salariales',
+            lines: [
+              { sens: 'Débit', code: '641', label: 'Rémunérations du personnel', note: 'Salaire brut total' },
+              { sens: 'Crédit', code: '431', label: 'Sécurité sociale (CNaPS - part salariale 1%)', note: 'Retenue CNaPS' },
+              { sens: 'Crédit', code: '432', label: 'Autres organismes sociaux (OSTIE - part salariale 1%)', note: 'Retenue sanitaire' },
+              { sens: 'Crédit', code: '442', label: 'État - IRSA retenu sur salaires', note: 'Impôt sur salaires à reverser' },
+              { sens: 'Crédit', code: '421', label: 'Personnel - rémunérations dues', note: 'Salaire net à payer aux salariés' }
+            ]
+          },
+          {
+            step: '2. Constatation des charges patronales',
+            lines: [
+              { sens: 'Débit', code: '645', label: 'Charges de sécurité sociale et de prévoyance', note: 'Total charges patronales (13% + 5%)' },
+              { sens: 'Crédit', code: '431', label: 'Sécurité sociale (CNaPS - part patronale 13%)', note: 'Cotisation patronale CNaPS' },
+              { sens: 'Crédit', code: '432', label: 'Autres organismes sociaux (OSTIE - part patronale 5%)', note: 'Cotisation patronale OSTIE' }
+            ]
+          }
+        ],
+        tip: 'Si une avance a été versée en cours de mois (débit 425 / crédit 531 ou 512), on solde le 425 lors du paiement du salaire net.'
+      },
+      {
+        id: 'facture-telecom-jirama',
+        title: 'Facture téléphone / internet (Telma, Orange, Airtel) ou JIRAMA (Eau/Électricité)',
+        keywords: ['téléphone', 'internet', 'telma', 'orange', 'airtel', 'jirama', 'eau', 'électricité', '626', '6061'],
+        summary: 'Les consommations d’eau et d’électricité vont en achats non stockés (6061), tandis que les télécommunications et frais postaux vont en autres services extérieurs (626).',
+        entries: [
+          {
+            step: 'Enregistrement de la facture',
+            lines: [
+              { sens: 'Débit', code: '626', label: 'Frais postaux et télécoms (ou 6061 Eau & Électricité JIRAMA)', note: 'Montant HT' },
+              { sens: 'Débit', code: '4456', label: 'TVA déductible', note: 'TVA récupérable (20%)' },
+              { sens: 'Crédit', code: '401', label: 'Fournisseurs de biens et services', note: 'Montant TTC à payer' }
+            ]
+          }
+        ],
+        tip: 'Pensez à vérifier la mention du NIF et STAT du fournisseur sur la facture pour que la TVA soit fiscalement déductible à Madagascar.'
+      },
+      {
+        id: 'retrait-banque-caisse',
+        title: 'Retrait d’espèces à la banque pour alimenter la caisse (Virement interne)',
+        keywords: ['retrait', 'caisse', 'alimentation caisse', 'virement interne', '581', '531', '512', 'espèces'],
+        summary: 'Pour éviter de comptabiliser deux fois la même opération (une fois via le relevé bancaire et une fois via le brouillard de caisse), on utilise le compte de passage 581.',
+        entries: [
+          {
+            step: '1. Côté pièce de caisse (entrée d’espèces)',
+            lines: [
+              { sens: 'Débit', code: '531', label: 'Caisse (Ariary)', note: 'Entrée des espèces en caisse' },
+              { sens: 'Crédit', code: '581', label: 'Virements de fonds', note: 'Contrepartie interne' }
+            ]
+          },
+          {
+            step: '2. Côté relevé bancaire (sortie de banque)',
+            lines: [
+              { sens: 'Débit', code: '581', label: 'Virements de fonds', note: 'Solde le compte 581 (devient nul)' },
+              { sens: 'Crédit', code: '512', label: 'Banques - comptes courants', note: 'Sortie du compte bancaire' }
+            ]
+          }
+        ],
+        tip: 'Le compte 581 doit toujours présenter un solde nul dès que les deux pièces sont enregistrées.'
+      },
+      {
+        id: 'dotation-amortissement',
+        title: 'Dotation aux amortissements en fin d’exercice',
+        keywords: ['amortissement', 'dotation', 'clôture', 'inventaire', '681', '281', 'dépréciation'],
+        summary: 'À la clôture de l’exercice, la dépréciation annuelle des immobilisations amortissables est constatée en charge (681) par le crédit du compte d’amortissement correspondant (28x).',
+        entries: [
+          {
+            step: 'Écriture d’inventaire à la clôture',
+            lines: [
+              { sens: 'Débit', code: '681', label: 'Dotations aux amortissements - actifs non courants', note: 'Annuité d’amortissement de l’exercice' },
+              { sens: 'Crédit', code: '281', label: 'Amortissements des immobilisations corporelles (ou 280)', note: 'Cumul des amortissements au bilan' }
+            ]
+          }
+        ],
+        tip: 'Le compte 281 apparaît à l’actif du bilan dans la colonne « Amortissements et pertes de valeur » en soustraction de la valeur brute.'
+      }
+    ];
+
+    // =========================================================================
+    // DONNÉES DES ÉTATS FINANCIERS OFFICIELS PCG 2005 MADAGASCAR
+    // =========================================================================
+    const FINANCIAL_STATEMENTS = {
+      bilan: {
+        title: 'BILAN (Système Normal — PCG 2005 Madagascar)',
+        subtitle: 'Situation patrimoniale à la clôture de l’exercice (Actif Non Courant / Courant — Capitaux Propres / Passifs)',
+        sections: [
+          {
+            side: 'ACTIF',
+            groups: [
+              {
+                name: 'ACTIFS NON COURANTS',
+                rows: [
+                  { label: 'Écart d’acquisition (Goodwill)', accounts: ['207'], desc: 'Excédent du coût d’acquisition sur la part d’intérêts de l’acquéreur dans la juste valeur des actifs et passifs identifiables.' },
+                  { label: 'Immobilisations incorporelles', accounts: ['20', '280', '290'], desc: 'Frais de développement (203), logiciels (204), brevets/licences (205), fonds commercial (207), nets des amortissements (280) et pertes de valeur (290).' },
+                  { label: 'Immobilisations corporelles', accounts: ['21', '22', '281', '291'], desc: 'Terrains (211), constructions (213), matériel industriel (215), matériel de transport et informatique (218), nets des amortissements (281) et pertes de valeur (291).' },
+                  { label: 'Immobilisations en cours', accounts: ['23', '293'], desc: 'Immobilisations non achevées (232, 237) et avances versées sur commandes d’immobilisations (238).' },
+                  { label: 'Immobilisations financières (Titres mis en équivalence, autres participations, prêts)', accounts: ['26', '27', '296', '297'], desc: 'Titres de participation (261), créances rattachées (266), prêts (274) et dépôts/cautionnements versés (275).' },
+                  { label: 'Impôts différés actif', accounts: ['133'], desc: 'Créances d’impôt différé récupérables sur les exercices futurs.' }
+                ]
+              },
+              {
+                name: 'ACTIFS COURANTS',
+                rows: [
+                  { label: 'Stocks et en-cours', accounts: ['31', '32', '33', '34', '35', '37', '38', '39'], desc: 'Matières premières (31), autres approvisionnements (32), en-cours (33, 34), produits finis (35), marchandises (37), nets des pertes de valeur (39).' },
+                  { label: 'Créances et emplois assimilés : Clients et autres débiteurs', accounts: ['409', '411', '413', '416', '418', '46', '486', '491', '496'], desc: 'Clients (41), fournisseurs débiteurs (409), débiteurs divers (46), charges constatées d’avance (486), nets des pertes de valeur (49).' },
+                  { label: 'Impôts (créances d’impôts sur les bénéfices et crédit de TVA)', accounts: ['444', '4456', '4458'], desc: 'Acomptes d’IR/IS excédentaires (444) et crédit de TVA à reporter (4458).' },
+                  { label: 'Autres créances et actifs assimilés', accounts: ['425', '441', '451', '456'], desc: 'Avances au personnel (425), subventions à recevoir (441), opérations groupe/associés débitrices.' },
+                  { label: 'Trésorerie et équivalents de trésorerie', accounts: ['50', '511', '512', '514', '517', '53', '54'], desc: 'Valeurs mobilières de placement (50), banques à solde débiteur (512), mobile money (517), caisse (53), régies d’avances (54).' }
+                ]
+              }
+            ]
+          },
+          {
+            side: 'CAPITAUX PROPRES ET PASSIFS',
+            groups: [
+              {
+                name: 'CAPITAUX PROPRES',
+                rows: [
+                  { label: 'Capital émis (et capital non appelé en déduction)', accounts: ['101', '108', '109'], desc: 'Capital social souscrit (101) diminué du capital souscrit non appelé (109), ou compte de l’exploitant (108).' },
+                  { label: 'Primes et réserves consolidées / Réserves', accounts: ['104', '106'], desc: 'Primes liées au capital (104), réserve légale (1061), réserves statutaires et facultatives (1062, 1068).' },
+                  { label: 'Écarts d’évaluation et d’équivalence', accounts: ['105', '107'], desc: 'Écarts constatés lors de réévaluations ou mise en équivalence.' },
+                  { label: 'Résultat net de l’exercice', accounts: ['120', '129'], desc: 'Bénéfice (120) en plus ou Perte (129) en moins.' },
+                  { label: 'Autres capitaux propres - Report à nouveau', accounts: ['110', '119'], desc: 'Report à nouveau créditeur (110) ou débiteur (119).' }
+                ]
+              },
+              {
+                name: 'PASSIFS NON COURANTS',
+                rows: [
+                  { label: 'Produits différés : Subventions d’investissement', accounts: ['131', '132'], desc: 'Subventions d’équipement non encore virées au compte de résultat.' },
+                  { label: 'Impôts différés passif', accounts: ['134'], desc: 'Dettes d’impôt sur les bénéfices différées.' },
+                  { label: 'Emprunts et dettes financières (part à plus d’un an)', accounts: ['161', '163', '164', '165', '167', '168', '17'], desc: 'Emprunts bancaires (164), dettes de location-financement (167), dépôts et cautionnements reçus (165).' },
+                  { label: 'Provisions et produits constatés d’avance (non courants)', accounts: ['153', '155', '156', '158'], desc: 'Provisions pour retraites (153) et autres provisions pour charges à long terme (158).' }
+                ]
+              },
+              {
+                name: 'PASSIFS COURANTS',
+                rows: [
+                  { label: 'Dettes court terme - partie court terme des dettes long terme', accounts: ['164', '1688'], desc: 'Fraction à moins d’un an des emprunts et intérêts courus non échus.' },
+                  { label: 'Fournisseurs et comptes rattachés', accounts: ['401', '403', '404', '408'], desc: 'Fournisseurs d’exploitation (401), fournisseurs d’immobilisations (404), factures non parvenues (408).' },
+                  { label: 'Provisions et produits constatés d’avance - passifs courants', accounts: ['481', '487'], desc: 'Provisions pour risques à court terme (481) et produits constatés d’avance (487).' },
+                  { label: 'Autres dettes (Personnel, Organismes sociaux, État, Créditeurs divers)', accounts: ['419', '421', '428', '431', '432', '442', '444', '4455', '4457', '447', '455', '457', '467'], desc: 'Salaires dus (421), CNaPS (431), OSTIE (432), IRSA (442), TVA à décaisser (4455), IR/IS à payer (444), comptes courants d’associés (455), créditeurs divers (467).' },
+                  { label: 'Comptes de trésorerie (Passifs de trésorerie)', accounts: ['519'], desc: 'Concours bancaires courants et découverts bancaires (519).' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      'cdr-nature': {
+        title: 'COMPTE DE RÉSULTAT PAR NATURE (PCG 2005 Madagascar)',
+        subtitle: 'Classement des charges et produits selon leur nature économique avec détermination des Soldes Intermédiaires de Gestion (SIG)',
+        rows: [
+          { type: 'item', label: 'Chiffre d’affaires (Ventes de marchandises, production vendue)', accounts: ['70'], desc: 'Ensemble des ventes HT : 701, 704, 705, 706, 707, 708 moins 709.' },
+          { type: 'item', label: 'Production stockée (ou déstockage)', accounts: ['71'], desc: 'Variation des stocks de produits finis et en-cours (compte 713).' },
+          { type: 'item', label: 'Production immobilisée', accounts: ['72'], desc: 'Travaux réalisés par l’entité pour elle-même (721, 722).' },
+          { type: 'subtotal', label: 'I - PRODUCTION DE L’EXERCICE', accounts: ['70', '71', '72'], desc: 'Somme : Chiffre d’affaires + Production stockée + Production immobilisée.' },
+          { type: 'item', label: 'Achats consommés', accounts: ['60'], desc: 'Achats de marchandises (607), matières (601, 602), achats non stockés JIRAMA/carburant (606) corrigés des variations de stocks (603).' },
+          { type: 'item', label: 'Services extérieurs et autres consommations', accounts: ['61', '62'], desc: 'Locations (613), entretien (615), assurances (616), honoraires (622), télécoms (626), frais bancaires (627).' },
+          { type: 'subtotal', label: 'II - CONSOMMATION DE L’EXERCICE', accounts: ['60', '61', '62'], desc: 'Total des achats consommés et des services extérieurs.' },
+          { type: 'highlight', label: 'III - VALEUR AJOUTÉE D’EXPLOITATION (I - II)', accounts: ['70', '71', '72', '60', '61', '62'], desc: 'Richesse brute créée par l’entreprise avant rémunération du travail, de l’État et des capitaux.' },
+          { type: 'item', label: 'Subventions d’exploitation', accounts: ['74'], desc: 'Subventions destinées à compenser des charges d’exploitation.' },
+          { type: 'item', label: 'Charges de personnel', accounts: ['64'], desc: 'Salaires bruts (641, 644) et charges patronales CNaPS/OSTIE (645, 646).' },
+          { type: 'item', label: 'Impôts, taxes et versements assimilés', accounts: ['63'], desc: 'Impôts et taxes d’exploitation hors IR/IS (631, 635).' },
+          { type: 'highlight', label: 'IV - EXCÉDENT BRUT D’EXPLOITATION (EBE)', accounts: ['74', '64', '63'], desc: 'Valeur ajoutée + Subventions d’exploitation - Charges de personnel - Impôts et taxes. Indicateur clé de rentabilité opérationnelle pure.' },
+          { type: 'item', label: 'Autres produits opérationnels', accounts: ['75'], desc: 'Plus-values de cession (752), quote-part subventions d’investissement (757), autres produits (758).' },
+          { type: 'item', label: 'Autres charges opérationnelles', accounts: ['65'], desc: 'Moins-values de cession (652), créances irrécouvrables (654), pénalités et dons (656).' },
+          { type: 'item', label: 'Dotations aux amortissements, provisions et pertes de valeur', accounts: ['68'], desc: 'Dotations sur actifs non courants (681) et actifs courants (685).' },
+          { type: 'item', label: 'Reprise sur provisions et pertes de valeur', accounts: ['78'], desc: 'Reprises sur actifs non courants (781) et courants (785).' },
+          { type: 'highlight', label: 'V - RÉSULTAT OPÉRATIONNEL', accounts: ['75', '65', '68', '78'], desc: 'EBE + Autres produits opérationnels - Autres charges opérationnelles - Dotations + Reprises.' },
+          { type: 'item', label: 'Produits financiers', accounts: ['76'], desc: 'Intérêts reçus, dividendes de participations (761), gains de change (766).' },
+          { type: 'item', label: 'Charges financières', accounts: ['66'], desc: 'Intérêts des emprunts (661), pertes de change (666).' },
+          { type: 'subtotal', label: 'VI - RÉSULTAT FINANCIER', accounts: ['76', '66'], desc: 'Produits financiers - Charges financières.' },
+          { type: 'highlight', label: 'VII - RÉSULTAT AVANT IMPÔTS (V + VI)', accounts: ['70', '60', '64', '68', '76', '66'], desc: 'Résultat opérationnel + Résultat financier.' },
+          { type: 'item', label: 'Impôts exigibles sur résultats (IR / IS)', accounts: ['695'], desc: 'Impôt sur les revenus (20%) ou minimum de perception.' },
+          { type: 'item', label: 'Impôts différés (Variations)', accounts: ['692', '693'], desc: 'Variation des impôts différés actif et passif.' },
+          { type: 'subtotal', label: 'VIII - RÉSULTAT NET DES ACTIVITÉS ORDINAIRES', accounts: ['695', '692', '693'], desc: 'Résultat avant impôts - Impôts sur les résultats.' },
+          { type: 'item', label: 'Éléments extraordinaires (Produits - Charges)', accounts: ['77', '67'], desc: 'Événements totalement exceptionnels hors activité courante.' },
+          { type: 'final', label: 'IX - RÉSULTAT NET DE L’EXERCICE (Compte 120 ou 129)', accounts: ['120', '129'], desc: 'Résultat final reporté au passif du bilan dans les capitaux propres.' }
+        ]
+      },
+      'cdr-fonction': {
+        title: 'COMPTE DE RÉSULTAT PAR FONCTION (PCG 2005 Madagascar)',
+        subtitle: 'Présentation analytique ventilant les charges par destination (Coût des ventes, Coûts commerciaux, Charges administratives)',
+        rows: [
+          { type: 'item', label: 'Produits des activités ordinaires (Chiffre d’affaires)', accounts: ['70'], desc: 'Ventes de marchandises, produits fabriqués et prestations de services.' },
+          { type: 'item', label: 'Coût des ventes', accounts: ['60', '61', '62', '64', '68'], desc: 'Ensemble des charges directement attribuables à la production ou à l’achat des biens/services vendus.' },
+          { type: 'highlight', label: 'MARGE BRUTE', accounts: ['70', '60'], desc: 'Produits des activités ordinaires - Coût des ventes.' },
+          { type: 'item', label: 'Autres produits opérationnels', accounts: ['74', '75', '78'], desc: 'Subventions d’exploitation, plus-values de cession, reprises.' },
+          { type: 'item', label: 'Coûts commerciaux', accounts: ['623', '624', '641', '681'], desc: 'Frais de publicité, transport sur ventes, salaires et amortissements de la force commerciale.' },
+          { type: 'item', label: 'Charges administratives', accounts: ['613', '622', '626', '63', '64', '681'], desc: 'Loyers du siège, honoraires, télécoms, salaires administratifs et amortissements généraux.' },
+          { type: 'item', label: 'Autres charges opérationnelles', accounts: ['65', '685'], desc: 'Moins-values, créances irrécouvrables, pénalités.' },
+          { type: 'highlight', label: 'RÉSULTAT OPÉRATIONNEL', accounts: ['70', '60', '61', '62', '64', '68'], desc: 'Marge brute + Autres produits - Coûts commerciaux - Charges administratives - Autres charges.' },
+          { type: 'item', label: 'Produits financiers & Charges financières', accounts: ['76', '66'], desc: 'Résultat financier net.' },
+          { type: 'item', label: 'Impôts sur les bénéfices (exigibles et différés)', accounts: ['695', '692', '693'], desc: 'Impôt sur les résultats de l’exercice.' },
+          { type: 'final', label: 'RÉSULTAT NET DE L’EXERCICE', accounts: ['120', '129'], desc: 'Identique au résultat net du compte de résultat par nature.' }
+        ]
+      },
+      tft: {
+        title: 'TABLEAU DES FLUX DE TRÉSORERIE — TFT (PCG 2005 Madagascar)',
+        subtitle: 'Analyse des encaissements et décaissements de l’exercice classés en 3 catégories d’activités (Opérationnelles, Investissement, Financement)',
+        rows: [
+          { type: 'subtotal', label: 'A. FLUX DE TRÉSORERIE LIÉS AUX ACTIVITÉS OPÉRATIONNELLES', accounts: ['70', '60', '64', '411', '401', '444'], desc: 'Flux générés par les principales activités génératrices de revenus de l’entité.' },
+          { type: 'item', label: '• Encaissements reçus des clients (Méthode directe)', accounts: ['411', '512', '531'], desc: 'Règlements TTC encaissés auprès des clients.' },
+          { type: 'item', label: '• Sommes versées aux fournisseurs et au personnel', accounts: ['401', '421', '431', '432', '512', '531'], desc: 'Décaissements fournisseurs, salaires nets et cotisations sociales.' },
+          { type: 'item', label: '• Intérêts et autres frais financiers payés', accounts: ['661', '627', '512'], desc: 'Intérêts bancaires et commissions décaissés.' },
+          { type: 'item', label: '• Impôts sur les résultats payés', accounts: ['444', '512'], desc: 'Acomptes et solde d’IR / IS effectivement payés.' },
+          { type: 'subtotal', label: 'B. FLUX DE TRÉSORERIE LIÉS AUX ACTIVITÉS D’INVESTISSEMENT', accounts: ['20', '21', '26', '27', '404', '462'], desc: 'Acquisitions et cessions d’actifs à long terme.' },
+          { type: 'item', label: '• Décaissements sur acquisitions d’immobilisations incorporelles et corporelles', accounts: ['20', '21', '238', '404', '512'], desc: 'Paiements effectués pour l’achat d’immobilisations.' },
+          { type: 'item', label: '• Encaissements sur cessions d’immobilisations', accounts: ['462', '512'], desc: 'Prix de cession encaissé lors de la vente d’immobilisations.' },
+          { type: 'item', label: '• Décaissements / Encaissements sur immobilisations financières', accounts: ['26', '27', '512'], desc: 'Prises de participation, prêts accordés ou cautionnements versés/remboursés.' },
+          { type: 'subtotal', label: 'C. FLUX DE TRÉSORERIE LIÉS AUX ACTIVITÉS DE FINANCEMENT', accounts: ['101', '131', '164', '167', '457'], desc: 'Opérations modifiant le montant et la composition des capitaux propres et des emprunts.' },
+          { type: 'item', label: '• Encaissements suite à l’émission d’actions (augmentation de capital)', accounts: ['101', '456', '512'], desc: 'Apports en numéraire libérés par les associés.' },
+          { type: 'item', label: '• Dividendes et autres distributions effectués', accounts: ['457', '512'], desc: 'Dividendes effectivement payés aux actionnaires.' },
+          { type: 'item', label: '• Encaissements provenant d’emprunts et remboursements d’emprunts', accounts: ['164', '167', '512'], desc: 'Nouveaux emprunts bancaires débloqués moins remboursements en capital.' },
+          { type: 'final', label: 'VARIATION DE TRÉSORERIE DE LA PÉRIODE (A + B + C)', accounts: ['50', '512', '517', '531', '519'], desc: 'Doit être exactement égale à : Trésorerie de clôture (N) - Trésorerie d’ouverture (N-1).' }
+        ]
+      },
+      tvcp: {
+        title: 'VARIATION DES CAPITAUX PROPRES & SYSTÈME MINIMAL DE TRÉSORERIE (SMT)',
+        subtitle: 'Suivi des mouvements affectant les capitaux propres (Classe 1) et régime simplifié des très petites entreprises (TPE)',
+        rows: [
+          { type: 'subtotal', label: '1. TABLEAU DE VARIATION DES CAPITAUX PROPRES (Système Normal)', accounts: ['101', '104', '105', '106', '110', '119', '120', '129'], desc: 'Explique le passage des capitaux propres de N-1 à N : changement de méthode comptable, augmentation de capital, affectation du résultat, dividendes et résultat de l’exercice.' },
+          { type: 'item', label: '• Affectation du résultat N-1 (Mise en réserve et report à nouveau)', accounts: ['120', '1061', '1068', '110', '457'], desc: 'Décision de l’AGO affectant le bénéfice précédent.' },
+          { type: 'item', label: '• Augmentation ou réduction de capital', accounts: ['101', '104', '456'], desc: 'Apports nouveaux ou incorporation de réserves.' },
+          { type: 'subtotal', label: '2. SYSTÈME MINIMAL DE TRÉSORERIE — SMT (PCG 2005)', accounts: ['512', '531', '70', '60'], desc: 'Applicable aux micro et très petites entités dont le chiffre d’affaires annuel est inférieur au seuil fixé par la réglementation malgache.' },
+          { type: 'item', label: '• Principe du SMT : Comptabilité de trésorerie (Recettes - Dépenses)', accounts: ['531', '512', '517'], desc: 'Suivi quotidien des encaissements et décaissements corrigé en fin d’exercice par la variation des stocks, créances et dettes.' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ÉTAT DE L'APPLICATION & LOGIQUE D'INTERACTION
+    // =========================================================================
+    let currentTab = 'search';
+    let selectedClassFilter = 'all';
+    let selectedAccountCode = '46';
+    let currentStatementKey = 'bilan';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2200);
+    }
+
+    function copyCode(code, event) {
+      if (event) event.stopPropagation();
+      const tempInput = document.createElement('input');
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Compte ${code} copié dans le presse-papiers`);
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['search', 'assistant', 'tree', 'statements'].forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-slate-900', 'shadow');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        }
+      });
+    }
+
+    function quickSearch(query) {
+      switchTab('search');
+      selectedClassFilter = 'all';
+      updateFilterButtons();
+      const input = document.getElementById('search-input');
+      input.value = query;
+      handleSearch();
+      selectAccount(query);
+    }
+
+    // =========================================================================
+    // ONGLET 1 : LOGIQUE DE RECHERCHE ET DÉTAIL DE COMPTE
+    // =========================================================================
+    function setClassFilter(cls) {
+      selectedClassFilter = cls;
+      updateFilterButtons();
+      handleSearch();
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.class-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-900', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`filter-${selectedClassFilter}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+        activeBtn.classList.add('bg-slate-900', 'text-white');
+      }
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch();
+      input.focus();
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function handleSearch() {
+      const rawQuery = document.getElementById('search-input').value.trim();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (rawQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const normQuery = normalizeText(rawQuery);
+      const isNumericQuery = /^\d+$/.test(rawQuery);
+
+      let filtered = PCG_ACCOUNTS.filter(acc => {
+        if (selectedClassFilter !== 'all' && acc.cls !== selectedClassFilter) return false;
+        if (!normQuery) return true;
+        if (isNumericQuery) {
+          return acc.code.startsWith(rawQuery);
+        }
+        return (
+          acc.code.includes(normQuery) ||
+          normalizeText(acc.label).includes(normQuery) ||
+          normalizeText(acc.usage).includes(normQuery)
+        );
+      });
+
+      // Tri pertinent : correspondance exacte en premier
+      if (isNumericQuery) {
+        filtered.sort((a, b) => {
+          if (a.code === rawQuery) return -1;
+          if (b.code === rawQuery) return 1;
+          return a.code.localeCompare(b.code);
+        });
+      }
+
+      renderSearchResults(filtered);
+
+      if (filtered.length > 0) {
+        const stillExists = filtered.some(a => a.code === selectedAccountCode);
+        if (!stillExists) {
+          selectAccount(filtered[0].code, false);
+        }
+      }
+    }
+
+    function renderSearchResults(accounts) {
+      const container = document.getElementById('search-results-list');
+      const countEl = document.getElementById('results-count');
+      countEl.textContent = accounts.length;
+
+      if (accounts.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center">
+            <p class="text-slate-600 font-semibold">Aucun compte trouvé pour cette recherche.</p>
+            <p class="text-xs text-slate-400 mt-1">Essayez un autre numéro (ex: 46, 47, 401, 445) ou utilisez l'onglet "Assistant".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = accounts.map(acc => {
+        const clsInfo = CLASSES_INFO[acc.cls];
+        const isSelected = acc.code === selectedAccountCode;
+        const indentClass = acc.level === 2 ? 'font-bold text-slate-900' : acc.level === 3 ? 'pl-4 font-semibold text-slate-800' : 'pl-8 text-slate-700';
+
+        return `
+          <div
+            onclick="selectAccount('${acc.code}')"
+            class="p-3.5 sm:px-5 cursor-pointer transition flex items-center justify-between gap-3 ${isSelected ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}"
+          >
+            <div class="flex items-center gap-3 min-w-0 ${indentClass}">
+              <button
+                onclick="copyCode('${acc.code}', event)"
+                title="Copier le numéro ${acc.code}"
+                class="font-mono text-sm font-bold px-2.5 py-1 rounded-lg border shrink-0 transition ${isSelected ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'}"
+              >
+                ${acc.code}
+              </button>
+              <span class="text-sm truncate">${acc.label}</span>
+            </div>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md border shrink-0 ${clsInfo.color}">
+              Cl. ${acc.cls}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAccount(code, reRenderList = true) {
+      selectedAccountCode = code;
+      if (reRenderList) {
+        handleSearch();
+      }
+      const acc = PCG_ACCOUNTS.find(a => a.code === code) || PCG_ACCOUNTS[0];
+      const clsInfo = CLASSES_INFO[acc.cls];
+      const subAccounts = PCG_ACCOUNTS.filter(a => a.code !== acc.code && a.code.startsWith(acc.code));
+      const parentCode = acc.code.length > 2 ? acc.code.slice(0, -1) : null;
+      const parentAcc = parentCode ? PCG_ACCOUNTS.find(a => a.code === parentCode) : null;
+
+      const panel = document.getElementById('account-detail-panel');
+      panel.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${clsInfo.color}">
+              <span class="w-2 h-2 rounded-full ${clsInfo.dot}"></span>
+              ${clsInfo.name}
+            </span>
+            <div class="mt-3 flex items-center gap-3">
+              <span class="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 bg-slate-100 px-3 py-1 rounded-xl border border-slate-200">
+                ${acc.code}
+              </span>
+              <button onclick="copyCode('${acc.code}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                Copier
+              </button>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mt-3 leading-snug">${acc.label}</h3>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-100 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              <div class="text-[11px] uppercase font-semibold text-slate-400">Solde habituel</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${acc.sens}</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              <div class="text-[11px] uppercase font-semibold text-slate-400">État financier</div>
+              <div class="text-xs font-semibold text-slate-800 mt-0.5">${clsInfo.type}</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Fonctionnement & Règles PCG 2005</h4>
+            <p class="text-sm text-slate-700 mt-1.5 leading-relaxed bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-100">
+              ${acc.usage}
+            </p>
+          </div>
+
+          ${acc.example ? `
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Exemple pratique</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">${acc.example}</p>
+          </div>
+          ` : ''}
+
+          ${parentAcc ? `
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Compte principal parent</h4>
+            <button onclick="selectAccount('${parentAcc.code}')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 text-xs transition">
+              <span class="font-mono font-bold text-indigo-600">${parentAcc.code}</span>
+              <span class="text-slate-700 font-medium truncate">${parentAcc.label}</span>
+            </button>
+          </div>
+          ` : ''}
+
+          ${subAccounts.length > 0 ? `
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Subdivisions (${subAccounts.length})</h4>
+            <div class="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
+              ${subAccounts.map(sub => `
+                <button onclick="selectAccount('${sub.code}')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 flex items-center gap-2.5 text-xs transition">
+                  <span class="font-mono font-bold text-slate-800 shrink-0">${sub.code}</span>
+                  <span class="text-slate-700 truncate">${sub.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ONGLET 2 : ASSISTANT D'IMPUTATION COMPTABLE
+    // =========================================================================
+    function initAssistant() {
+      const presetsContainer = document.getElementById('assistant-presets');
+      presetsContainer.innerHTML = ASSISTANT_SCENARIOS.map(sc => `
+        <button
+          onclick="selectScenario('${sc.id}')"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 text-slate-700 border border-slate-200 text-xs font-medium transition text-left"
+        >
+          ${sc.title}
+        </button>
+      `).join('');
+
+      // Afficher par défaut les deux premiers cas (compte 47 et compte 46)
+      renderAssistantMatches([ASSISTANT_SCENARIOS[0], ASSISTANT_SCENARIOS[1]], '');
+    }
+
+    function selectScenario(id) {
+      const scenario = ASSISTANT_SCENARIOS.find(s => s.id === id);
+      if (!scenario) return;
+      document.getElementById('assistant-input').value = scenario.title;
+      renderAssistantMatches([scenario], scenario.title);
+    }
+
+    function runAssistant() {
+      const query = document.getElementById('assistant-input').value.trim();
+      if (!query) {
+        renderAssistantMatches(ASSISTANT_SCENARIOS.slice(0, 3), '');
+        return;
+      }
+      const normQuery = normalizeText(query);
+      const words = normQuery.split(/\s+/).filter(w => w.length >= 2);
+
+      // Scorer chaque scénario
+      const scored = ASSISTANT_SCENARIOS.map(sc => {
+        let score = 0;
+        const haystack = normalizeText(sc.title + ' ' + sc.keywords.join(' ') + ' ' + sc.summary);
+        words.forEach(w => {
+          if (haystack.includes(w)) score += 2;
+          if (sc.keywords.some(k => normalizeText(k).includes(w))) score += 3;
+        });
+        return { scenario: sc, score };
+      }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
+
+      if (scored.length > 0) {
+        renderAssistantMatches(scored.map(s => s.scenario), query);
+      } else {
+        // Fallback : chercher directement dans les comptes PCG
+        const matchingAccounts = PCG_ACCOUNTS.filter(acc =>
+          words.some(w => normalizeText(acc.label + ' ' + acc.usage).includes(w))
+        ).slice(0, 6);
+
+        renderFallbackAccounts(matchingAccounts, query);
+      }
+    }
+
+    function renderAssistantMatches(scenarios, query) {
+      const container = document.getElementById('assistant-results');
+      container.innerHTML = scenarios.map(sc => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                Schéma d'écriture recommandé
+              </span>
+              <h3 class="text-lg font-bold text-slate-900 mt-1.5">${sc.title}</h3>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-700 leading-relaxed">${sc.summary}</p>
+
+          <div class="space-y-4">
+            ${sc.entries.map(entry => `
+              <div class="rounded-xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-800 text-white px-4 py-2 text-xs font-semibold">
+                  ${entry.step}
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                        <th class="py-2.5 px-4 w-24">Sens</th>
+                        <th class="py-2.5 px-4 w-28">Compte</th>
+                        <th class="py-2.5 px-4">Intitulé PCG 2005</th>
+                        <th class="py-2.5 px-4">Explication</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                      ${entry.lines.map(line => `
+                        <tr class="hover:bg-slate-50/80">
+                          <td class="py-2.5 px-4">
+                            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold ${line.sens === 'Débit' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                              ${line.sens}
+                            </span>
+                          </td>
+                          <td class="py-2.5 px-4">
+                            <button onclick="quickSearch('${line.code}')" class="font-mono font-bold text-indigo-600 hover:underline">
+                              ${line.code}
+                            </button>
+                          </td>
+                          <td class="py-2.5 px-4 font-semibold text-slate-800 ${line.sens === 'Crédit' ? 'pl-8' : ''}">
+                            ${line.label}
+                          </td>
+                          <td class="py-2.5 px-4 text-xs text-slate-500">${line.note}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900 flex items-start gap-2.5">
+            <span class="font-bold shrink-0">Conseil PCG 2005 :</span>
+            <span>${sc.tip}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFallbackAccounts(accounts, query) {
+      const container = document.getElementById('assistant-results');
+      if (accounts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <p class="font-semibold text-slate-800">Aucune écriture type exacte trouvée pour « ${query} ».</p>
+            <p class="text-sm text-slate-500 mt-1">Essayez des termes plus simples comme : <em>achat, vente, salaire, virement inconnu, cession véhicule, TVA, loyer, caisse</em>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">Comptes PCG 2005 correspondant à votre recherche « ${query} » :</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${accounts.map(acc => `
+              <div onclick="quickSearch('${acc.code}')" class="p-4 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono font-bold text-indigo-700 text-base">${acc.code}</span>
+                  <span class="text-xs font-semibold text-slate-500">Solde : ${acc.sens}</span>
+                </div>
+                <div class="font-bold text-slate-900 text-sm mt-1">${acc.label}</div>
+                <p class="text-xs text-slate-600 mt-1 line-clamp-2">${acc.usage}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ONGLET 3 : ARBORESCENCE COMPLÈTE DES CLASSES 1 À 7
+    // =========================================================================
+    function renderFullTree() {
+      const container = document.getElementById('classes-tree-container');
+      const classes = ['1', '2', '3', '4', '5', '6', '7'];
+
+      container.innerHTML = classes.map(cls => {
+        const info = CLASSES_INFO[cls];
+        const accounts = PCG_ACCOUNTS.filter(a => a.cls === cls);
+
+        return `
+          <details open class="class-details bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden group">
+            <summary class="px-5 py-4 bg-slate-50 hover:bg-slate-100/80 cursor-pointer flex items-center justify-between gap-4 select-none transition">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center font-mono font-bold text-sm border ${info.color}">
+                  ${cls}
+                </span>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">${info.name}</h3>
+                  <p class="text-xs text-slate-500">${info.type} • ${accounts.length} comptes répertoriés</p>
+                </div>
+              </div>
+              <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </summary>
+
+            <div class="p-4 sm:p-5 border-t border-slate-200">
+              <p class="text-xs sm:text-sm text-slate-600 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                ${info.description}
+              </p>
+              <div class="divide-y divide-slate-100">
+                ${accounts.map(acc => {
+                  const pad = acc.level === 2 ? 'font-bold text-slate-900 bg-slate-50/70' : acc.level === 3 ? 'pl-5 font-semibold text-slate-800' : 'pl-10 text-slate-600';
+                  return `
+                    <div class="py-2.5 px-3 flex items-center justify-between gap-3 hover:bg-indigo-50/50 rounded-lg transition ${pad}">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <button onclick="copyCode('${acc.code}', event)" class="font-mono text-xs sm:text-sm font-bold px-2 py-0.5 rounded bg-white border border-slate-200 hover:border-indigo-400 text-slate-800 shrink-0">
+                          ${acc.code}
+                        </button>
+                        <span class="text-xs sm:text-sm truncate">${acc.label}</span>
+                      </div>
+                      <button onclick="quickSearch('${acc.code}')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 shrink-0">
+                        Détails →
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function toggleAllClasses(openState) {
+      document.querySelectorAll('.class-details').forEach(el => {
+        el.open = openState;
+      });
+    }
+
+    // =========================================================================
+    // ONGLET 4 : ÉTATS FINANCIERS PCG 2005
+    // =========================================================================
+    function switchStatement(key) {
+      currentStatementKey = key;
+      document.querySelectorAll('.stmt-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-900', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`stmt-btn-${key}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+        activeBtn.classList.add('bg-slate-900', 'text-white');
+      }
+      renderStatement(key);
+    }
+
+    function inspectStatementRow(label, desc, accounts) {
+      document.getElementById('inspector-title').textContent = label;
+      document.getElementById('inspector-desc').textContent = desc;
+      const badgesContainer = document.getElementById('inspector-badges');
+      badgesContainer.innerHTML = accounts.map(code => `
+        <button
+          onclick="quickSearch('${code}')"
+          class="font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 border border-indigo-200 shadow-sm transition"
+        >
+          Compte ${code} ↗
+        </button>
+      `).join('');
+    }
+
+    function renderStatement(key) {
+      const container = document.getElementById('statement-content');
+      const data = FINANCIAL_STATEMENTS[key];
+
+      if (key === 'bilan') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            ${data.sections.map(sec => `
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-navy-900 text-white px-5 py-3.5 font-bold text-sm tracking-wide">
+                  ${sec.side}
+                </div>
+                <div class="divide-y divide-slate-200">
+                  ${sec.groups.map(grp => `
+                    <div>
+                      <div class="bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                        ${grp.name}
+                      </div>
+                      <div class="divide-y divide-slate-100">
+                        ${grp.rows.map(r => `
+                          <div
+                            onclick='inspectStatementRow(${JSON.stringify(r.label)}, ${JSON.stringify(r.desc)}, ${JSON.stringify(r.accounts)})'
+                            class="px-4 py-3 hover:bg-indigo-50/70 cursor-pointer transition flex items-center justify-between gap-3"
+                          >
+                            <span class="text-xs sm:text-sm font-medium text-slate-800">${r.label}</span>
+                            <div class="flex flex-wrap gap-1 justify-end shrink-0">
+                              ${r.accounts.slice(0, 4).map(c => `<span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${c}</span>`).join('')}
+                              ${r.accounts.length > 4 ? `<span class="text-[11px] text-slate-400">+${r.accounts.length - 4}</span>` : ''}
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // Pour Compte de résultat (nature/fonction), TFT et TVCP/SMT
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-4">
+            <h3 class="font-bold text-base">${data.title}</h3>
+            <p class="text-xs text-slate-300 mt-0.5">${data.subtitle}</p>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${data.rows.map(r => {
+              let rowStyle = 'bg-white hover:bg-indigo-50/60 text-slate-800';
+              if (r.type === 'subtotal') rowStyle = 'bg-slate-100/90 hover:bg-indigo-50 font-bold text-slate-900';
+              if (r.type === 'highlight') rowStyle = 'bg-indigo-50/80 hover:bg-indigo-100/80 font-extrabold text-indigo-950';
+              if (r.type === 'final') rowStyle = 'bg-emerald-50 hover:bg-emerald-100/80 font-extrabold text-emerald-950';
+
+              return `
+                <div
+                  onclick='inspectStatementRow(${JSON.stringify(r.label)}, ${JSON.stringify(r.desc)}, ${JSON.stringify(r.accounts)})'
+                  class="px-5 py-3.5 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${rowStyle}"
+                >
+                  <span class="text-xs sm:text-sm">${r.label}</span>
+                  <div class="flex flex-wrap gap-1.5 shrink-0">
+                    ${r.accounts.map(c => `<span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">${c}</span>`).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INITIALISATION AU CHARGEMENT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      handleSearch();
+      selectAccount('46', false);
+      initAssistant();
+      renderFullTree();
+      renderStatement('bilan');
+    });
+  </script>
+</body>
+</html>
